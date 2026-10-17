@@ -1,0 +1,30 @@
+# Ficheiros de dados pesados (> 100 MB)
+datasets/*.csv
+datasets/*.zip
+*.csv
+
+# Ambiente virtual Python 
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Configurações do IDE WebStorm
+.idea/
+
+# Ficheiros temporários gerados pelo R
+.Rhistory
+.RData
+.Ruserdata/
+
+# Ficheiros auxiliares de compilação do LaTeX
+reports/*.aux
+reports/*.log
+reports/*.out
+reports/*.synctex.gz
+reports/*.fls
+reports/*.fdb_latexmk
+
+# Sistema Operativo
+.DS_Store
+Thumbs.db

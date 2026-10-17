@@ -1,0 +1,495 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+% --- Pacotes Fundamentais ---
+\usepackage[T1]{fontenc}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{microtype}
+\usepackage{url}
+\usepackage{hyperref}
+
+% Resolução de caminhos para compilação local e no Overleaf
+\graphicspath{{outputs/}{../outputs/}}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    citecolor=black,
+    urlcolor=blue
+}
+
+\begin{document}
+
+\title{Modelação Preditiva de Risco de Crédito e Estimação de Taxa de Juro no Mercado P2P da LendingClub\\
+\large Relatório Intercalar (Fases 1 a 3 do Ciclo de Vida Analítico)}
+
+\author{\IEEEauthorblockN{Gonçalo Franquinho}
+\IEEEauthorblockA{\textit{Mestrado em Engenharia Informática} \\
+\textit{Universidade da Madeira}\\
+Funchal, Portugal}
+}
+
+\maketitle
+
+\begin{abstract}
+Este relatório intercalar documenta as primeiras três fases do ciclo de vida analítico (\textit{Discovery}, \textit{Data Preparation} e \textit{Model Planning}) aplicadas ao conjunto de dados da LendingClub (2007--2018). São formalizados os problemas preditivos de regressão pré-precificação para a taxa de juro (\texttt{int\_rate}) e de classificação ordinal de três estados para o desfecho de crédito (\textit{Good standing}, \textit{At risk} e \textit{Default}), com exclusão estrita de contratos ativos (\texttt{Current}) sem atraso para mitigação de viés de censura à direita. Apresenta-se uma auditoria metodológica exaustiva contra fuga de informação (\textit{data leakage}), a estratégia de particionamento cronológico, os pressupostos formais para testes de hipóteses estatísticas, as propostas de engenharia de atributos e a matriz comparativa de modelos supervisionados e não-supervisionados a implementar na fase subsequente.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Ciência de Dados, LendingClub, Data Leakage, Risco de Crédito, Particionamento Cronológico, PCA, UMAP, Testes de Hipóteses.
+\end{IEEEkeywords}
+
+\section{Introdução e Formulação do Problema (Fase 1)}
+
+\subsection{Contextualização e Domínio de Negócio}
+A plataforma LendingClub estabeleceu-se como o maior intermediário de crédito entre pares (\textit{Peer-to-Peer} ou P2P) nos Estados Unidos. Ao contrário da banca comercial clássica, o modelo operacional assenta na submissão de pedidos de empréstimo não-garantidos por particulares, cujas propostas de crédito são catalogadas pela plataforma e financiadas diretamente por investidores individuais ou institucionais. 
+
+O enquadramento analítico deste trabalho segue as fases do \textit{Data Analytics Lifecycle}:
+\begin{enumerate}
+    \item \textbf{Fase 1 -- Discovery:} Compreensão do problema de negócio, identificação dos momentos temporais de decisão e levantamento das hipóteses analíticas fundamentais.
+    \item \textbf{Fase 2 -- Data Preparation:} Higienização de dados, tratamento de valores omissos, análise exploratória univariada e multivariada (linear e não-linear) e validação de hipóteses com inferência estatística.
+    \item \textbf{Fase 3 -- Model Planning:} Engenharia de variáveis, formulação de partições temporais reproduzíveis e desenho da matriz de modelos preditivos.
+\end{enumerate}
+
+\subsection{Contextualização Macroeconómica e Regimes de Risco}
+O período abrangido pelo conjunto de dados (2007--2018) coincide com alterações estruturais profundas na política monetária norte-americana conduzida pela Reserva Federal (Fed). Inicialmente, conceptualizou-se uma divisão da coorte em três regimes económicos distintos:
+\begin{enumerate}
+    \item \textbf{Grande Recessão e Descida de Taxas (2007--2009):} Período de elevada volatilidade e risco sistémico de crédito.
+    \item \textbf{Taxas de Juro Nulas (\textit{ZIRP}, 2009--2015):} Ciclo prolongado de recuperação económica com a taxa dos fundos federais fixada próximo de 0\%.
+    \item \textbf{Aperto Monetário Progressivo (2015--2018):} Subida contínua da taxa diretora até patamares superiores a 2,2\%.
+\end{enumerate}
+
+Contudo, a auditoria preliminar aos dados revelou dois impedimentos metodológicos severos à adoção direta destes três blocos como partições experimentais: primeiro, uma disparidade amostral extrema, em que os anos de 2007 a 2009 somam apenas 6~529 contratos (0,47\% da coorte elegível); segundo, um desvio estrutural de esquema (\textit{schema drift}), uma vez que atributos fundamentais de solvabilidade e limites agregados de agências de crédito não eram recolhidos pela plataforma antes de 2012. Consequentemente, optou-se por integrar o histórico maduro num bloco de treino consolidado e reservar a fase de subida de taxas (2017--2018) para a validação temporal cega.
+
+\subsection{Definição das Tarefas Preditivas e Não-Supervisionadas}
+
+\subsubsection{Regressão (Momento Pré-Precificação)}
+O objetivo analítico consiste em estimar a taxa de juro nominal (\texttt{int\_rate}) atribuível a um novo proponente, utilizando estritamente a informação recolhida na candidatura preliminar antes da determinação do custo de capital pela plataforma (\textit{pre-pricing reference point}). O modelo pretende simular o valor de mercado justo associado ao perfil de solvabilidade do candidato.
+
+\subsubsection{Classificação (Momento da Concessão / Originação)}
+No momento em que o empréstimo é formalmente aprovado e contratualizado (\textit{origination point}), pretende-se antecipar a probabilidade de incumprimento futuro através de uma variável categórica tridimensional:
+\begin{itemize}
+    \item \textbf{Classe 0 (\textit{Good standing}):} Empréstimos com estado \texttt{Fully Paid}, representando créditos liquidados na íntegra sem perdas de capital.
+    \item \textbf{Classe 1 (\textit{At risk}):} Empréstimos em mora ativa ou período de tolerância contratual (\texttt{Late (16-30 days)}, \texttt{Late (31-120 days)} e \texttt{In Grace Period}).
+    \item \textbf{Classe 2 (\textit{Default}):} Contratos em incumprimento definitivo dados como perda contabilística (\texttt{Charged Off} e \texttt{Default}).
+\end{itemize}
+
+\subsubsection{Clustering (Segmentação Não-Supervisionada)}
+Desenvolvimento de perfis de risco não-supervisionados com base nas métricas financeiras estruturais dos proponentes (como rácios dívida/rendimento, historial de crédito e taxas de utilização), permitindo identificar aglomerados naturais de comportamento sem dependência de rótulos prévios.
+
+\section{Auditoria de Fuga de Dados e Elegibilidade}
+
+\subsection{Rigor Metodológico contra Data Leakage}
+A integridade de um modelo em ciência de dados financeira depende da garantia de que nenhuma variável disponível apenas no futuro (pós-originação) ou que resulte diretamente da variável-alvo seja utilizada como preditor. 
+
+Na tarefa de \textbf{regressão}, as colunas \texttt{grade} e \texttt{sub\_grade} são excluídas porque a LendingClub define a taxa de juro como uma função quase-determinística da notação atribuída internamente. De forma análoga, a coluna \texttt{installment} é estritamente proibida: a prestação mensal resulta da equação de amortização de prestações constantes:
+\begin{equation}
+\text{installment} = \text{loan\_amnt} \times \frac{\frac{\text{int\_rate}}{12} \left(1 + \frac{\text{int\_rate}}{12}\right)^{\text{term}}}{\left(1 + \frac{\text{int\_rate}}{12}\right)^{\text{term}} - 1}
+\end{equation}
+A inclusão de \texttt{installment} permitiria ao estimador inverter algebricamente a fórmula e recuperar a taxa de juro sem extrair qualquer padrão associado ao risco de crédito.
+
+Na tarefa de \textbf{classificação}, é proibida a inclusão de atributos que reportem o histórico de cobrança (\texttt{total\_pymnt}, \texttt{recoveries}, datas de último pagamento ou atualizações posteriores de FICO). Pelo contrário, atributos prévios de agências de notação (\texttt{delinq\_2yrs}, \texttt{collections\_12\_mths\_ex\_med}) são mantidos, uma vez que correspondem ao cadastro financeiro pretérito do requerente registado antes do pedido atual. A Tabela~\ref{tab:leakage} resume as regras de decisão aplicadas.
+
+\begin{table}[htbp]
+\caption{Matriz de Elegibilidade e Regras de Decisão para Atributos}
+\label{tab:leakage}
+\centering
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}llp{4.6cm}@{}}
+\toprule
+\textbf{Atributos / Grupo} & \textbf{Decisão} & \textbf{Justificação Metodológica} \\
+\midrule
+\texttt{loan\_status} & Excluído & Rótulo da tarefa de classificação (\textit{target}). \\
+\texttt{int\_rate} & Condicional & Alvo na regressão; preditor elegível na classificação à data de originação. \\
+\texttt{grade}, \texttt{sub\_grade} & Excluído (Reg.) & Mapeamento direto da taxa de juro; trivializa o problema preditivo. \\
+\texttt{installment} & Excluído (Reg.) & Permite inversão algébrica direta da taxa via fórmula de amortização. \\
+\texttt{total\_pymnt}, \texttt{recoveries} & Excluído & Informação pós-originação (\textit{post-event leakage}). \\
+\texttt{last\_fico\_*}, \texttt{hardship\_*} & Excluído & Métricas atualizadas durante ou após o desfecho do crédito. \\
+\texttt{funded\_amnt}, \texttt{*\_inv} & Excluído (Reg.) & Depende do processo de financiamento posterior à candidatura. \\
+\texttt{delinq\_2yrs}, \texttt{pub\_rec} & Retido & Histórico prévio de bureau à data do pedido; não constitui fuga. \\
+\texttt{Current} (sem atrasos) & Excluído & Coorte incompleta; desfecho terminal ainda não observado. \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Definição da Coorte e Mitigação do Viés de Censura}
+A inclusão de empréstimos classificados como \texttt{Current} introduziria um viés severo de sobrevivência e censura à direita (\textit{right-censoring bias}). Dado que estes contratos continuam ativos, assumir que representam liquidações integrais subestimaria a taxa real de incumprimento da carteira, contaminando a fronteira de decisão dos classificadores. Por conseguinte, a coorte elegível restringe-se aos contratos que atingiram um desfecho terminal ou que demonstram incumprimento documentado.
+
+\section{Higienização, Particionamento Temporal e Coorte de Estudo (Fase 2)}
+
+\subsection{Delimitação da Coorte e Auditoria de Nulidade}
+A aplicação dos critérios de elegibilidade ao ficheiro bruto (\textit{accepted}) resultou na exclusão de 881~099 registos classificados como \texttt{Current} ou sem datação válida, mitigando o viés de censura à direita. A coorte terminal elegível totaliza 1~379~602 contratos, cuja distribuição pelo alvo tridimensional (\texttt{target\_class}) se encontra sumariada na Tabela~\ref{tab:cohort_dist}.
+
+\begin{table}[htbp]
+\caption{Distribuição de Frequências da Coorte Elegível}
+\label{tab:cohort_dist}
+\centering
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}llrr@{}}
+\toprule
+\textbf{Classe} & \textbf{Designação Contratual} & \textbf{N.º Casos} & \textbf{Proporção} \\
+\midrule
+Classe 0 & \textit{Good standing} (\texttt{Fully Paid}) & 1~076~751 & 78,05\% \\
+Classe 1 & \textit{At risk} (\texttt{Late} / \texttt{In Grace Period}) & 34~252 & 2,48\% \\
+Classe 2 & \textit{Default} (\texttt{Charged Off} / \texttt{Default}) & 268~599 & 19,47\% \\
+\midrule
+\textbf{Total} & & \textbf{1~379~602} & \textbf{100,00\%} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+A auditoria de integridade revelou taxas de valores omissos contidas em todas as variáveis elegíveis, destacando-se \texttt{emp\_length} (5,90\%), \texttt{tot\_hi\_cred\_lim} (4,89\%), \texttt{tot\_cur\_bal} (4,89\%) e \texttt{mort\_acc} (3,43\%). Aplicou-se higienização determinística: extração do valor inteiro da duração contratual (\texttt{term} em meses), conversão de carateres percentuais em \texttt{revol\_util}, codificação ordinal linear para a antiguidade profissional (\texttt{emp\_length\_years} no intervalo $[0, 10]$) e parsing cronológico estrito (\texttt{datetime}) para as variáveis temporais \texttt{issue\_d} e \texttt{earliest\_cr\_line}.
+
+\subsection{Particionamento Cronológico e Preservação do Teste Final}
+Para evitar a violação de causalidade inerente a partições aleatórias (\textit{random shuffling}) e simular um cenário operacional retrospetivo (\textit{backtesting}), fixou-se um corte de calendário explícito em 1 de janeiro de 2017:
+\begin{itemize}
+    \item \textbf{Treino Histórico (2007--2016):} 1~129~813 contratos (81,89\%), reservado exclusivamente para análise exploratória, testes de hipóteses, cálculo de parâmetros de pré-processamento e ajuste de modelos.
+    \item \textbf{Teste Final Held-Out (2017--2018):} 249~789 contratos (18,11\%), isolado contra qualquer leitura analítica durante a Fase 1 para prevenir contaminação prévia (\textit{look-ahead bias}).
+\end{itemize}
+
+\begin{table}[htbp]
+\caption{Distribuição Amostral e Assimetria Temporal das Classes}
+\label{tab:temporal_split}
+\centering
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{Partição / Amostra} & \textbf{Total} & \textbf{Classe 0} & \textbf{Classe 1} & \textbf{Classe 2} \\
+\midrule
+Coorte Global (2007--2018) & 1~379~602 & 78,05\% & 2,48\% & 19,47\% \\
+Treino Integral (2007--2016) & 1~129~813 & 79,58\% & 0,89\% & 19,52\% \\
+Teste \textit{Held-Out} (2017--2018) & 249~789 & 71,11\% & 9,67\% & 19,22\% \\
+\midrule
+\textbf{Amostra EDA Treino} & \textbf{100~000} & \textbf{79,58\%} & \textbf{0,89\%} & \textbf{19,52\%} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Dinâmica de Estados Absorventes e a Assimetria da Classe 1}
+A análise à distribuição temporal revelou um desvio crítico na variável de desfecho: a Classe 1 (\textit{At risk}) sofre uma contração acentuada na partição histórica de treino, representando escassos 0,89\% das observações, enquanto no período recente (2017--2018) atinge 9,67\% (Tabela~\ref{tab:temporal_split}).
+
+Este desvio decorre da recolha estática dos dados em 2018Q4 e da distinção matemática entre estados absorventes e transitórios:
+\begin{itemize}
+    \item As classes \texttt{Fully Paid} e \texttt{Charged Off} constituem \textbf{estados absorventes}: uma vez atingidos, o ciclo de vida do crédito encerra-se definitivamente.
+    \item As categorias em mora (\texttt{Late}) e período de tolerância (\texttt{In Grace Period}) são \textbf{estados transitórios}: refletem o atraso de liquidação em contratos que permanecem ativos.
+\end{itemize}
+Os contratos emitidos até 2016 com prazos de 36 meses já haviam cumprido integralmente a sua maturidade contratual à data da extração, tendo já transitado para a liquidação total ou para o incumprimento definitivo. Por oposição, a mora ativa concentra-se nos contratos recentes cuja maturidade ainda não se consumou. Este desequilíbrio severo na amostra histórica (0,89\%) reforça a obrigatoriedade metodológica de recorrer a métricas de avaliação macro-ponderadas (\textit{Macro-F1} e \textit{Balanced Accuracy}) na fase subsequente de modelação.
+
+\subsection{Amostragem Estratificada do Sandbox de Treino}
+Para viabilizar computacionalmente a projeção topológica não-linear (UMAP) e eliminar a saturação gráfica (\textit{overplotting}) sem perda de representatividade, extraiu-se uma amostra estratificada de $N = 100~000$ instâncias a partir exclusivamente da partição histórica de treino, mantendo a proporção exata das três classes.
+
+\section{Análise Exploratória e Redução de Dimensionalidade (Fase 2)}
+
+\subsection{Estatística Descritiva e Estabilização de Assimetria}
+A inspeção univariada sobre a amostra estratificada histórica de treino ($N = 100~000$) identificou forte assimetria positiva nas métricas associadas a volume de capital. Destacam-se o rendimento anual (\texttt{annual\_inc}, assimetria de Fisher-Pearson de 16,17, mediana de \$65~000 face a uma média de \$75~408) e o saldo rotativo de crédito (\texttt{revol\_bal}, assimetria de 11,52). 
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{fig1_skewness_log_transformation.pdf}
+\caption{Impacto da transformação logarítmica $\log(1 + x)$ na densidade e estabilização de variância de \texttt{annual\_inc} e \texttt{revol\_bal}.}
+\label{fig:skewness}
+\end{figure}
+
+A aplicação da transformação monotónica $x \mapsto \log(1 + x)$ reduziu a assimetria de \texttt{annual\_inc} para 0,10, aproximando-o de uma densidade gaussiana ideal para estimadores baseados em variância (Fig.~\ref{fig:skewness}). Em \texttt{revol\_bal}, a assimetria convergiu para $-2,51$ devido à inflação pontual de zeros decorrente de proponentes sem utilização de cartões de crédito. Constatou-se ainda a truncatura institucional estrita em $\texttt{fico\_range\_low} \ge 660$, reflexo da política de corte inicial da plataforma.
+
+\subsection{Estrutura de Dependência Bivariada (Pearson vs. Spearman)}
+A avaliação bivariada face à taxa de juro nominal (\texttt{int\_rate}) foi conduzida através dos coeficientes de Pearson ($r$) e de Spearman ($\rho$), contrastando linearidade estrita com monotonia de postos.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{fig2_correlation_matrices.pdf}
+\caption{Matrizes de correlação bivariada: linear de Pearson (esquerda) e não-paramétrica de postos de Spearman (direita).}
+\label{fig:correlations}
+\end{figure}
+
+Conforme ilustrado na Fig.~\ref{fig:correlations}, a pontuação de crédito constitui o preditor isolado mais influente na precificação ($r = -0,41$; $\rho = -0,41$). A concordância absoluta entre as duas métricas atesta uma relação inversa puramente linear e monótona. O rácio de utilização de crédito (\texttt{revol\_util}, $r = 0,24$; $\rho = 0,26$) e a sobrecarga de dívida (\texttt{dti}, $r = 0,18$; $\rho = 0,17$) exibem associação positiva moderada. Pelo contrário, o montante financiado (\texttt{loan\_amnt}) apresenta fraca correlação com a taxa ($r = 0,14$), correlacionando-se antes de forma expressiva com a capacidade patrimonial (\texttt{log\_annual\_inc}, $r = 0,52$; \texttt{tot\_cur\_bal}, $r = 0,53$).
+
+\subsection{Redução Linear de Dimensionalidade (PCA)}
+Executou-se uma Análise de Componentes Principais sobre 10 variáveis numéricas pré-originação, previamente imputadas pela mediana e normalizadas ($\mu = 0, \sigma^2 = 1$). O critério de retenção de pelo menos 80\% da variância total impõe a seleção de 6 componentes principais, perfazendo 83,47\% da informação acumulada (Tabela~\ref{tab:pca_loadings}).
+
+\begin{table}[htbp]
+\caption{Decomposição Espectral e Pesos dos Componentes Principais (PCA)}
+\label{tab:pca_loadings}
+\centering
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lrrp{3.8cm}@{}}
+\toprule
+\textbf{Atributo} & \textbf{PC1 (26,8\%)} & \textbf{PC2 (17,1\%)} & \textbf{Semântica Financeira} \\
+\midrule
+\texttt{log\_annual\_inc}    & \textbf{0,465} & -0,188 & Rendimento estabilizado \\
+\texttt{tot\_cur\_bal}        & \textbf{0,459} & -0,141 & Saldo patrimonial agregado \\
+\texttt{loan\_amnt}          & \textbf{0,418} & -0,033 & Volume de crédito concedido \\
+\texttt{log\_revol\_bal}     & \textbf{0,401} &  0,349 & Saldo devedor rotativo \\
+\texttt{mort\_acc}           & \textbf{0,363} & -0,177 & Contas hipotecárias ativas \\
+\texttt{open\_acc}           &  0,277         &  0,041 & Linhas de crédito ativas \\
+\texttt{revol\_util}         &  0,147         & \textbf{0,589} & Taxa de saturação do teto \\
+\texttt{dti}                 &  0,051         & \textbf{0,402} & Rácio dívida/rendimento \\
+\texttt{delinq\_2yrs}        &  0,043         &  0,033 & Histórico recente de mora \\
+\texttt{fico\_range\_low}    &  0,056         & \textbf{-0,528} & Notação de solvabilidade FICO \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+A inspeção dos coeficientes demonstra que o PC1 captura a \textit{escala e magnitude patrimonial} do mutuário, enquanto o PC2 isola a \textit{tensão e alavancagem de crédito}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{fig3_pca_analysis.pdf}
+\caption{Scree plot com limiar de 80\% de variância acumulada (esquerda) e dispersão bivariada das observações no subespaço linear PC1 vs. PC2 colorida pelas três classes de desfecho (direita).}
+\label{fig:pca}
+\end{figure}
+
+A projeção das instâncias no espaço latente linear (Fig.~\ref{fig:pca}) evidencia uma sobreposição densa entre contratos adimplentes (Classe 0) e em perda (Classe 2). Este comportamento empírico atesta a ausência de separabilidade linear suficiente no domínio do crédito, estabelecendo o fundamento metodológico para a exploração de variedades topológicas não-lineares (UMAP) e classificadores não-paramétricos.
+
+\subsection{Redução Não-Linear de Dimensionalidade e Escalabilidade (UMAP)}
+Para ultrapassar as restrições de linearidade estrita do PCA e analisar estruturas de vizinhança topológica contínua, aplicou-se o algoritmo UMAP parametrizado com métrica euclidiana, $n\_neighbors = 15$ e $min\_dist = 0,1$. Com o propósito de avaliar a escalabilidade computacional (\textit{computational budget}), quantificou-se o comportamento do estimador em dois regimes amostrais: uma subamostra estratificada de $N = 15~000$ e a totalidade da partição de treino ($N = 100~000$).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{fig4_umap_sample_size_comparison.pdf}
+\caption{Projeção topológica não-linear (UMAP): comparação entre a amostra preliminar ($N = 15~000$) e a partição total de treino ($N = 100~000$), evidenciando a emergência de estruturas estriadas e estabilidade da variedade em estrela.}
+\label{fig:umap_comp}
+\end{figure}
+
+O benchmark computacional evidenciou uma aceleração de processamento quase-linear decorrente da paralelização em 28 threads: o aumento dimensional de $6,67\times$ na amostra (de 15~000 para 100~000 contratos) refletiu-se num acréscimo temporal de $7,37\times$ (de 5,61~s para 41,35~s). 
+
+Conforme ilustrado na Fig.~\ref{fig:umap_comp}, a projeção sobre 100~000 instâncias revelou padrões latentes não observáveis na escala reduzida:
+\begin{enumerate}
+    \item \textbf{Emergência de Filamentos Paralelos:} Na região inferior do espaço latente ($y \in [-5, 1]$), desdobraram-se estrias contínuas e paralelas, indicativas do impacto de preditores categóricos rígidos (como a segmentação contratual da duração em 36 vs. 60 meses).
+    \item \textbf{Satélite Periférico de Incumprimento Severo:} Identificou-se um agrupamento isolado no quadrante superior ($x \approx 8, y \approx 8$), composto predominantemente por registos de perda contabilística (Classe 2), caracterizando mutuários com saturação extrema de linhas de crédito e múltiplos incumprimentos prévios.
+    \item \textbf{Transição Contínua da Inadimplência:} A Classe 1 (\textit{At risk}), cuja reduzida densidade a tornava impercetível a 15~000 pontos, surge como uma névoa de ligação difusa entre a adimplência e a perda, reforçando a natureza estocástica da transição de crédito e a inviabilidade de fronteiras de decisão determinísticas puras.
+\end{enumerate}
+
+\section{Testes de Hipóteses Estatísticas (Fase 2)}
+
+Para validar inferencialmente os padrões empíricos da coorte histórica ($N = 100~000$), formularam-se três testes estatísticos orientados às tarefas do ciclo analítico: discriminação de solvabilidade (Classificação), estrutura temporal de custos (Regressão) e dependência de cadastro habitacional (Segmentação Categórica). 
+
+Dada a sensibilidade dos testes clássicos ao fenómeno do \textit{grande N} (em que erros padrão infinitesimais geram $p\text{-values}$ nulos para desvios irrelevantes), cada procedimento foi subordinado à validação prévia de pressupostos distributivos e à quantificação obrigatória da \textbf{dimensão do efeito} (\textit{effect size}).
+
+\subsection{Formalização das Hipóteses e Diagnóstico Distributivo}
+
+\subsubsection{Teste 1: Notação FICO e Discriminação de Perda}
+Avaliou-se se a pontuação de crédito de base (\texttt{fico\_range\_low}) dos mutuários adimplentes (Classe 0) difere significativamente dos contratos declarados em incumprimento definitivo (Classe 2):
+\begin{align}
+H_0 &: \tilde{\mu}_{\text{FICO, C0}} = \tilde{\mu}_{\text{FICO, C2}} \\
+H_1 &: \tilde{\mu}_{\text{FICO, C0}} > \tilde{\mu}_{\text{FICO, C2}}
+\end{align}
+O teste de D'Agostino-Pearson rejeitou categoricamente a normalidade em ambas as partições ($p < 10^{-15}$), consequência da truncatura institucional em 660 pontos. O teste de Levene confirmou heterocedasticidade severa ($W = 1096,59$, $p < 10^{-15}$). Rejeitados os pressupostos paramétricos, aplicou-se o teste não-paramétrico unilateral $U$ de Mann-Whitney, aferindo a magnitude pelo coeficiente bisserial de postos ($r$).
+
+\subsubsection{Teste 2: Prémio de Risco na Estrutura Temporal da Taxa}
+Investigou-se se a LendingClub impõe um prémio de liquidez e incerteza nos contratos de maturidade alargada (60 meses) face à duração padrão (36 meses) na taxa de juro nominal (\texttt{int\_rate}):
+\begin{align}
+H_0 &: \mu_{\text{Taxa, 36m}} = \mu_{\text{Taxa, 60m}} \\
+H_1 &: \mu_{\text{Taxa, 36m}} < \mu_{\text{Taxa, 60m}}
+\end{align}
+O diagnóstico de Levene revelou variâncias heterogéneas entre os prazos ($W = 626,54$, $p < 10^{-15}$), com o desvio-padrão a ascender a 4,53\% nos prazos longos face a 4,01\% nos curtos. Empregou-se o teste $t$ de Welch unilateral (robusto a variâncias e dimensões desiguais), com reporte do $d$ de Cohen e intervalo de confiança a 95\% para o diferencial médio.
+
+\subsubsection{Teste 3: Independência do Regime de Titularidade Habitacional}
+Testou-se a dependência estocástica entre o regime imobiliário do proponente (\texttt{home\_ownership}: Hipoteca, Própria ou Aluguer) e o desfecho terminal do contrato (\texttt{target\_class}):
+\begin{align}
+H_0 &: P(\text{Desfecho} \cap \text{Habitação}) = P(\text{Desfecho}) P(\text{Habitação}) \\
+H_1 &: P(\text{Desfecho} \cap \text{Habitação}) \neq P(\text{Desfecho}) P(\text{Habitação})
+\end{align}
+Construiu-se a matriz de contingência ($3 \times 3$) sobre as categorias consolidadas, aplicando o teste de independência do Qui-Quadrado ($\chi^2$) e o coeficiente $V$ de Cramér para isolar a força da associação face à inflação amostral.
+
+\begin{table*}[t]
+\caption{Síntese da Bateria de Testes de Hipóteses Estatísticas Formais}
+\label{tab:hypotheses_results}
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llllp{3.2cm}rrp{4.0cm}@{}}
+\toprule
+\textbf{Teste} & \textbf{Alvo Analítico} & \textbf{Técnica Aplicada} & \textbf{Estatística} & \textbf{Pressupostos Violados} & \textbf{$p$-value} & \textbf{Efeito} & \textbf{Conclusão de Domínio} \\
+\midrule
+Teste 1 & Classificação & Mann-Whitney $U$ & $U = 9,23 \times 10^8$ & Normalidade ($p \approx 0$)\newline Homocedasticidade ($p \approx 0$) & $< 10^{-15}$ & $r = 0,188$ & Diferença real mas modesta; FICO isolado não separa classes. \\
+Teste 2 & Regressão & $t$ de Welch & $t = -143,13$ & Homocedasticidade ($p \approx 0$) & $< 10^{-15}$ & $d = 1,121$ & Penalização expressiva (+4,65\%); prémio de liquidez dominante. \\
+Teste 3 & Segmentação & Qui-Quadrado ($\chi^2$) & $\chi^2 = 398,90$ & Invariância de Escala & $4,82 \times 10^{-85}$ & $V = 0,045$ & Falácia do Grande N: associação prática estatisticamente nula. \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.95\linewidth]{fig5_hypothesis_testing.pdf}
+\caption{Representação empírica dos testes de hipóteses: dispersão e mediana de FICO entre classes de desfecho (esquerda); densidade de precificação por prazo contratual evidenciando o desvio de locação (centro); distribuição percentual de incumprimento por regime de posse habitacional (direita).}
+\label{fig:hypotheses}
+\end{figure*}
+
+\subsection{Interpretação e Implicações na Modelação}
+Conforme sintetizado na Tabela~\ref{tab:hypotheses_results} e na Fig.~\ref{fig:hypotheses}, a rejeição universal de $H_0$ em todos os testes decorre do poder estatístico associado à dimensão da coorte. Contudo, a análise da magnitude do efeito estabelece diretrizes cruciais para a Fase 3:
+\begin{enumerate}
+    \item \textbf{Insuficiência Unidimensional do FICO:} A mediana de FICO nos contratos regulares é de 690 pontos, contra 680 nos incumprimentos (diferencial de escassos 10 pontos). O valor $|r| = 0,188$ comprova que o risco de crédito é multifatorial, justificando as sobreposições observadas no PCA e no UMAP.
+    \item \textbf{Impacto Estrutural da Maturidade:} O acréscimo médio de $+4,65\%$ na taxa a 60 meses ($\text{IC}_{95\%}: [4,58\%, 4,71\%]$) acompanhado de $d = 1,121$ confirma que o prazo atua como um divisor de regime financeiro, validando a inclusão de termos de interação entre prazo e rácio de endividamento.
+    \item \textbf{Mitigação de Preditores Fracos:} A associação desprezível em \texttt{home\_ownership} ($V = 0,045$) indica que a titularidade imobiliária não deve ser sobrevalorizada na triagem preliminar de risco.
+\end{enumerate}
+
+\section{Engenharia de Atributos Proposta e Auditoria Numérica (Fase 3)}
+
+Face à sobreposição geométrica observada nas reduções dimensionais lineares e não-lineares, decorrente da truncatura institucional em $\texttt{fico\_range\_low} \ge 660$, desenhou-se um conjunto de 12 atributos financeiros sintéticos. Todos os atributos respeitam estritamente o critério de elegibilidade pré-originação (\textit{leakage-free}), combinando métricas de solvabilidade, exposição patrimonial, dinâmica de procura de liquidez e rutura de limites contratuais (Tabela~\ref{tab:feature_engineering}).
+
+\begin{table*}[t]
+\caption{Especificação Algébrica e Racional Económico dos Novos Atributos Financeiros}
+\label{tab:feature_engineering}
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lllp{7.2cm}l@{}}
+\toprule
+\textbf{Atributo} & \textbf{Domínio de Risco} & \textbf{Formulação Matemática} & \textbf{Racional de Negócio e Mecanismo de Alerta} & \textbf{Tratamento de Indeterminação} \\
+\midrule
+\texttt{credit\_line\_age\_years} & Historial & $\frac{\text{issue\_d} - \text{earliest\_cr\_line}}{365,25}$ & Antiguidade do cadastro; historiais longos atenuam volatilidade de solvabilidade. & Parsing datetime; restrição a $\ge 0$. \\
+\texttt{loan\_to\_annual\_inc} & Solvabilidade & $\frac{\text{loan\_amnt}}{\text{annual\_inc} + 1}$ & Alavancagem direta: peso do capital solicitado sobre a riqueza anual bruta. & Adição de \$1 ao denominador. \\
+\texttt{dti\_with\_loan} & Endividamento & $\text{dti} + (\texttt{loan\_to\_annual\_inc} \times 100)$ & Carga de dívida total esperada após a contratação do novo compromisso. & Imputação da mediana em \texttt{dti}. \\
+\texttt{revol\_bal\_to\_annual\_inc} & Liquidez & $\frac{\text{revol\_bal}}{\text{annual\_inc} + 1}$ & Dependência de linhas de crédito rotativo de curto prazo face aos proveitos. & Adição de \$1 ao denominador. \\
+\texttt{credit\_cushion} & Exposição & $\text{tot\_hi\_cred\_lim} - \text{tot\_cur\_bal}$ & Almofada de liquidez não consumida face aos limites totais concedidos. & Imputação mediana; corte em 0. \\
+\texttt{open\_to\_total\_acc\_ratio} & Estrutura & $\frac{\text{open\_acc}}{\text{total\_acc} + 1}$ & Grau de ativação de linhas creditícias; valores elevados revelam alavancagem ativa. & Adição de 1 ao denominador. \\
+\texttt{inq\_to\_open\_acc\_ratio} & Tensão & $\frac{\text{inq\_last\_6mths}}{\text{open\_acc} + 1}$ & Intensidade de consultas recentes (\textit{credit hunger}) ponderada pelas contas. & Imputação de zero para nulos. \\
+\texttt{revol\_bal\_per\_open\_acc} & Dispersão & $\frac{\text{revol\_bal}}{\text{open\_acc} + 1}$ & Concentração média de saldo rotativo devedor por conta aberta. & Adição de 1 ao denominador. \\
+\texttt{fico\_margin\_over\_cutoff} & Solvabilidade & $\max(0, \texttt{fico\_range\_low} - 660)$ & Folga prudencial do requerente face ao limiar de aceitação institucional. & Truncatura estrita em zero. \\
+\texttt{delinq\_per\_credit\_year} & Cadastro & $\frac{\text{delinq\_2yrs}}{\texttt{credit\_line\_age\_years} + 1}$ & Densidade de incidentes de mora ponderada pela maturidade do histórico. & Adição de 1 ano de histórico. \\
+\texttt{revol\_util\_over\_100} & Rutura & $\mathbb{I}(\texttt{revol\_util} > 100)$ & Indicador booleano de exaustão de cartões e incidência de taxas por excesso de teto. & Conversão booleana direta ($0$ ou $1$). \\
+\texttt{inq\_velocity} & Tensão & $\frac{\text{inq\_last\_6mths}}{\texttt{credit\_line\_age\_years} + 2}$ & Velocidade de procura de dívida com amortecimento prudencial para proponentes jovens. & Adição de 2 anos de estabilização. \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+\subsection{Inspeção Empírica e Diagnóstico de Anomalias}
+A extração descritiva sobre a amostra de desenvolvimento ($N = 100~000$) permitiu validar o comportamento distributivo das variáveis geradas e diagnosticar vulnerabilidades numéricas associadas a casos-limite (Tabela~\ref{tab:engineered_stats}).
+
+\begin{table}[htbp]
+\caption{Estatísticas Descritivas dos Novos Atributos na Amostra Histórica}
+\label{tab:engineered_stats}
+\centering
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+\textbf{Atributo} & \textbf{Média} & \textbf{Desvio} & \textbf{Mediana} & \textbf{Mín.} & \textbf{Máx.} \\
+\midrule
+\texttt{credit\_line\_age\_years}     & 16,29  & 7,48    & 14,83  & 3,00  & 62,17 \\
+\texttt{loan\_to\_annual\_inc}        & 0,38   & 52,18   & 0,20   & 0,00  & 16~500,00 \\
+\texttt{dti\_with\_loan}              & 39,81  & 16,18   & 38,66  & 0,30  & 924,61 \\
+\texttt{revol\_bal\_to\_annual\_inc}  & 0,30   & 22,77   & 0,18   & 0,00  & 7~199,00 \\
+\texttt{credit\_cushion} (\$)         & 32~477 & 43~774  & 25~237 & 0,00  & 9~480~357 \\
+\texttt{open\_to\_total\_acc\_ratio}  & 0,47   & 0,16    & 0,46   & 0,04  & 0,97 \\
+\texttt{inq\_to\_open\_acc\_ratio}    & 0,06   & 0,09    & 0,00   & 0,00  & 1,67 \\
+\texttt{revol\_bal\_per\_open\_acc} (\$) & 1~375 & 1~857 & 968    & 0,00  & 99~906 \\
+\texttt{fico\_margin\_over\_cutoff}   & 34,97  & 30,91   & 30,00  & 0,00  & 185,00 \\
+\texttt{delinq\_per\_credit\_year}    & 0,02   & 0,06    & 0,00   & 0,00  & 1,61 \\
+\texttt{revol\_util\_over\_100}       & 0,004  & 0,063   & 0,00   & 0,00  & 1,00 \\
+\texttt{inq\_velocity}                & 0,043  & 0,069   & 0,00   & 0,00  & 0,962 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+A análise revela três grupos de comportamento distintos:
+\begin{enumerate}
+    \item \textbf{Atributos com Estabilidade Imediata:} As variáveis \texttt{open\_to\_total\_acc\_ratio} (delimitada no intervalo $[0,04; 0,97]$ com média de 0,47), \texttt{credit\_line\_age\_years} (mediana de 14,8 anos) e \texttt{fico\_margin\_over\_cutoff} (mediana de 30 pontos acima da barreira de 660) apresentam distribuições regulares, sem necessidade de pós-processamento de escala.
+    \item \textbf{Distorções por Rendimento Nulo:} Em \texttt{loan\_to\_annual\_inc} e \texttt{revol\_bal\_to\_annual\_inc}, a existência de registos com rendimento anual declarado nulo (\texttt{annual\_inc} = 0) causou a redução do denominador a \$1, fazendo com que o rácio assumisse o valor integral do empréstimo (máximos anómalos de 16~500 e 7~199). Para prevenir a instabilidade de estimadores baseados em gradiente na Fase 4, define-se a aplicação de \textit{Winsorization} superior: truncatura prudencial de \texttt{loan\_to\_annual\_inc} no limiar de 3,0 e estabilização de \texttt{credit\_cushion} via $\log(1 + x)$.
+    \item \textbf{Captura de Não-Linearidades Extremas:} A variável indicadora \texttt{revol\_util\_over\_100} isola os 0,40\% de mutuários em rutura total de liquidez (contas saturadas), fornecendo um discriminador nítido para as partições de topo de modelos em árvore, enquanto \texttt{inq\_velocity} quantifica a pressão recente de crédito sem gerar assimetrias em cadastros recentes graças ao amortecimento bayesiano (+2 anos), limitando o rácio máximo a 0,962.
+\end{enumerate}
+
+\subsection{Auditoria e Rejeição Metodológica de Preditores Regionais e Macroeconómicos}
+Avaliou-se a hipótese de incorporar o produto interno bruto (\textit{PIB per capita}) e taxas de desemprego agregadas por estado federado (\texttt{addr\_state}) através de fusão com fontes externas (\textit{Bureau of Economic Analysis} e BLS). Contudo, essa estratégia foi deliberadamente rejeitada com base em três impedimentos metodológicos fundamentais:
+\begin{enumerate}
+    \item \textbf{A Falácia Ecológica:} Conforme estabelecido por Robinson~\cite{robinson}, inferir o risco de incumprimento individual a partir de métricas agregadas regionais constitui uma falácia estatística. Estados com elevado PIB per capita (e.g., Nova Iorque ou Califórnia) concentram distritos financeiros globais que inflam a média, mas sujeitam as classes médias e baixas a elevados custos de vida e habitação, mitigando qualquer correlação linear direta entre o produto estadual e a liquidez pessoal.
+    \item \textbf{Ganho Preditivo Marginal Desprezível:} Conforme demonstrado empiricamente por Crook e Bellotti~\cite{crook_bellotti}, em modelos de concessão de crédito ao consumo (\textit{origination scorecards}), os agregados macroeconómicos regionais fornecem um ganho discriminatório quase nulo quando o modelo já integra preditores de solvabilidade individual (como rácios de endividamento, FICO e historial de liquidez).
+    \item \textbf{Risco de Look-Ahead Leakage e Alta Cardinalidade:} O reporte de PIB estadual sofre revisões económicas retrospetivas sucessivas ao longo de vários anos pelo BEA. Utilizar séries temporais consolidadas num cenário de \textit{backtesting} introduziria fuga de dados futura não observável à data do pedido. Adicionalmente, a codificação de 51 estados (\textit{one-hot}) fragmentaria as decisões das árvores em divisões esparsas sem sustentação estatística.
+\end{enumerate}
+
+\section{Plano de Modelação e Orçamento Computacional (Fase 3)}
+
+A terceira etapa do \textit{Data Analytics Lifecycle} estabelece o desenho experimental que guiará a implementação, treino e validação dos modelos preditivos e não-supervisionados na fase subsequente do projeto.
+
+\subsection{Matriz Comparativa de Algoritmos Candidatos}
+De acordo com os problemas formulados na Secção~I, selecionou-se uma grelha estruturada de estimadores com diferentes pressupostos indutivos (lineares, agregados em árvore e baseados em densidade), detalhada na Tabela~\ref{tab:model_matrix}.
+
+\begin{table*}[t]
+\caption{Matriz Experimental de Modelos Propostos para Avaliação na Fase Subsequente}
+\label{tab:model_matrix}
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llllp{6.0cm}p{3.5cm}@{}}
+\toprule
+\textbf{Tarefa} & \textbf{Paradigma} & \textbf{Algoritmo Proposto} & \textbf{Família Teórica} & \textbf{Racional de Seleção e Tratamento Específico} & \textbf{Métrica Primária de Decisão} \\
+\midrule
+\multirow{3}{*}{\textbf{Regressão}} 
+& Paramétrico Linear & Ridge / Lasso & Penalização $\ell_2$ / $\ell_1$ & \textit{Baseline} interpretável; quantifica a relevância linear dos novos rácios estabilizados. & $RMSE$, $MAE$, $R^2$ \\
+& Não-Paramétrico & Random Forest Regressor & \textit{Bagging} de Árvores & Captura relações curvilíneas e interações sem exigir linearidade estrita. & $RMSE$, $MAE$ \\
+& Gradiente & LightGBM / XGBoost Regressor & \textit{Gradient Boosting} & Otimização do erro quadrático via histogramas; tolerante a distribuições assimétricas residuais. & $RMSE$, $R^2$ ajustado \\
+\midrule
+\multirow{3}{*}{\textbf{Classificação}} 
+& Linear Ponderado & Regressão Logística Multinomial & Modelo Log-Linear & Incorpora \texttt{class\_weight='balanced'} para atenuar o desequilíbrio severo da Classe 1 (0,89\%). & \textit{Macro-F1}, \textit{Balanced Acc.} \\
+& Não-Linear & Random Forest Classifier & \textit{Ensemble} Paralelo & Reduz variância amostral; computa importância de atributos por impureza de Gini. & \textit{Macro-F1}, \textit{PR-AUC} (C1) \\
+& \textit{Boosting} & LightGBM / XGBoost Classifier & Árvores Sequenciais & Foco na fronteira de decisão estocástica observada no UMAP; penalização diferencial de perda. & \textit{Macro-F1}, \textit{PR-AUC} (C1) \\
+\midrule
+\multirow{2}{*}{\textbf{Clustering}} 
+& Particional & K-Means++ & Baseado em Centróides & Segmentação de perfis patrimoniais no subespaço latente escalado (Z-score). & \textit{Silhouette}, \textit{Davies-Bouldin} \\
+& Baseado em Densidade & HDBSCAN & Vizinhança Hierárquica & Isola aglomerados não-globulares e identifica proponentes atípicos como ruído sem forçar atribuição. & Persistência de Densidade \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+\subsection{Estratégia de Validação Cruzada Temporal e Métricas de Decisão}
+Para honrar a flecha temporal e simular o contexto de concessão em produção bancária, rejeitou-se o recurso a validação cruzada aleatória (\textit{shuffled K-fold}). No âmbito da partição histórica de treino (2007--2016), a afinação de hiperparâmetros será conduzida através de uma estratégia de \textbf{Validação Cruzada em Janela Rolante Bloqueada} (\textit{Blocked Time-Series Cross-Validation}):
+\begin{itemize}
+    \item A amostra histórica é segmentada cronologicamente em $K = 5$ blocos temporais sucessivos;
+    \item Cada iteração $k$ treina estritamente nos períodos antecedentes $[1, \dots, k-1]$ e valida no período $k$, impedindo qualquer fuga temporal retrospetiva;
+    \item A partição de teste \textit{held-out} (2017--2018) permanecerá inviolada até à avaliação final.
+\end{itemize}
+
+Dada a contração da Classe 1 para 0,89\% no conjunto histórico de treino, a acurácia global (\textit{accuracy}) é metodologicamente inválida. A métrica soberana de seleção e paragem precoce (\textit{early stopping}) para os classificadores será o \textbf{Macro-Averaged F1-Score} ($\text{Macro-}F_1$):
+\begin{equation}
+\text{Macro-}F_1 = \frac{1}{3} \sum_{c=0}^{2} \frac{2 \times \text{Precision}_c \times \text{Recall}_c}{\text{Precision}_c + \text{Recall}_c}
+\end{equation}
+assegurando peso idêntico às três classes na função de perda de validação. Na tarefa de regressão, recorrer-se-á à Raiz do Erro Quadrático Médio ($RMSE$) para penalizar desvios extremos na atribuição da taxa de juro nominal.
+
+\subsection{Orçamento Computacional e Alocação de Recursos}
+O dimensionamento computacional para a fase de ajuste de modelos assenta numa infraestrutura dedicada composta por um processador Intel Core i7-14700F (20 núcleos físicos, 28 \textit{threads} lógicas), 32~GB de memória RAM DDR4 e aceleração gráfica dedicada.
+
+Com base nos tempos empíricos apurados no pré-processamento (em que o algoritmo UMAP processou 100~000 contratos em 41,35~s via paralelização em CPU), define-se o seguinte protocolo de alocação de recursos:
+\begin{enumerate}
+    \item \textbf{Exploração de Hiperparâmetros (Fase Ágil):} Otimização bayesiana (via \textit{Optuna}) executada sobre a amostra estratificada de $N = 100~000$ instâncias com paralelização multithreading integral (\texttt{n\_jobs = -1}).
+    \item \textbf{Ajuste Final em Larga Escala:} Treino do modelo selecionado sobre a totalidade da coorte histórica de treino (1~129~813 contratos), recorrendo ao algoritmo histogram-based (\texttt{device='cuda'} ou multithreading C-level no LightGBM/XGBoost) para garantir tempo de convergência inferior a 15 minutos.
+\end{enumerate}
+
+\bibliographystyle{IEEEtran}
+\begin{thebibliography}{00}
+
+\bibitem{crispdm}
+R.~Wirth and J.~Hipp, ``CRISP-DM: Towards a standard process model for data mining,'' in \emph{Proc. 4th Int. Conf. Practical Appl. of Knowl. Discovery and Data Mining}, 2000.
+
+\bibitem{emc}
+EMC Education Services, \emph{Data Science and Big Data Analytics: Discovering, Analyzing, Visualizing and Presenting Data}. Indianapolis, IN: John Wiley \& Sons, 2015.
+
+\bibitem{kaufman}
+S.~Kaufman, S.~Rosset, C.~Perlich, and O.~Stitelman, ``Leakage in data mining: Formulation, detection, and avoidance,'' \emph{ACM Trans. Knowl. Discov. Data}, vol.~6, no.~4, pp.~1--21, 2012.
+
+\bibitem{schwabish}
+J.~Schwabish, \emph{Better Data Visualizations: A Guide for Scholars, Researchers, and Wonks}. New York: Columbia University Press, 2021.
+
+\bibitem{umap}
+L.~McInnes, J.~Healy, and J.~Melville, ``UMAP: Uniform Manifold Approximation and Projection for Dimension Reduction,'' \emph{arXiv preprint arXiv:1802.03426}, 2018.
+
+\bibitem{robinson}
+W.~S.~Robinson, ``Ecological correlations and the behavior of individuals,'' \emph{American Sociological Review}, vol.~15, no.~3, pp.~351--357, 1950.
+
+\bibitem{crook_bellotti}
+J.~Crook and T.~Bellotti, ``Does macroeconomic information improve the sensitivity of credit risk models to economic recessions?'' \emph{Journal of Banking \& Finance}, vol.~34, no.~6, pp.~1381--1394, 2010.
+
+\end{thebibliography}
+
+\end{document}
