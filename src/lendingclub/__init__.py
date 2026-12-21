@@ -8,6 +8,10 @@ Módulos da etapa 1 (preparação de dados):
     cleaning     limpeza determinística e registo de exclusões
     cohorts      construção das coortes de cada tarefa
     splits       partições temporais e validação cruzada por períodos
+
+Módulos da etapa 2 (features e pré-processamento):
+    features       FeatureEngineer e catálogo das features novas
+    preprocessing  pipelines por tarefa (transformações aprendidas)
 """
 
 __version__ = "0.2.0"

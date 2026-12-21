@@ -1,0 +1,90 @@
+coluna,ramo,origem
+mths_since_last_delinq,nunca,original
+mths_since_last_record,nunca,original
+mths_since_last_major_derog,nunca,original
+mths_since_recent_bc_dlq,nunca,original
+mths_since_recent_revol_delinq,nunca,original
+mths_since_recent_inq,nunca,original
+loan_amnt,montantes,original
+annual_inc,montantes,original
+annual_inc_joint,montantes,original
+revol_bal,montantes,original
+tot_cur_bal,montantes,original
+tot_hi_cred_lim,montantes,original
+total_rev_hi_lim,montantes,original
+avg_cur_bal,montantes,original
+bc_open_to_buy,montantes,original
+total_bal_ex_mort,montantes,original
+total_bc_limit,montantes,original
+total_il_high_credit_limit,montantes,original
+avg_revolving_balance,montantes,feature nova
+avg_card_limit,montantes,feature nova
+disposable_income_monthly,montantes,feature nova
+installment,montantes,original
+delinq_2yrs,contagens,original
+inq_last_6mths,contagens,original
+open_acc,contagens,original
+total_acc,contagens,original
+pub_rec,contagens,original
+pub_rec_bankruptcies,contagens,original
+mort_acc,contagens,original
+num_actv_rev_tl,contagens,original
+tax_liens,contagens,original
+collections_12_mths_ex_med,contagens,original
+chargeoff_within_12_mths,contagens,original
+acc_now_delinq,contagens,original
+acc_open_past_24mths,contagens,original
+num_accts_ever_120_pd,contagens,original
+num_actv_bc_tl,contagens,original
+num_bc_sats,contagens,original
+num_bc_tl,contagens,original
+num_il_tl,contagens,original
+num_op_rev_tl,contagens,original
+num_rev_accts,contagens,original
+num_rev_tl_bal_gt_0,contagens,original
+num_sats,contagens,original
+num_tl_120dpd_2m,contagens,original
+num_tl_30dpd,contagens,original
+num_tl_90g_dpd_24m,contagens,original
+num_tl_op_past_12m,contagens,original
+tot_coll_amt,contagens,original
+delinq_amnt,contagens,original
+adverse_records_total,contagens,feature nova
+dti,continuas,original
+dti_joint,continuas,original
+revol_util,continuas,original
+bc_util,continuas,original
+percent_bc_gt_75,continuas,original
+pct_tl_nvr_dlq,continuas,original
+fico_range_low,continuas,original
+emp_length_years,continuas,derivada
+mo_sin_old_il_acct,continuas,original
+mo_sin_old_rev_tl_op,continuas,original
+mo_sin_rcnt_rev_tl_op,continuas,original
+mo_sin_rcnt_tl,continuas,original
+mths_since_recent_bc,continuas,original
+loan_to_income,continuas,feature nova
+nonmortgage_debt_to_income,continuas,feature nova
+revol_bal_to_income,continuas,feature nova
+mortgage_debt_share,continuas,feature nova
+open_to_total_acc_ratio,continuas,feature nova
+recent_accounts_share,continuas,feature nova
+credit_history_years,continuas,feature nova
+int_rate,continuas,original
+grade_num,continuas,derivada
+sub_grade_num,continuas,derivada
+dti_post_loan,continuas,feature nova
+installment_to_disposable,continuas,feature nova
+is_joint,flags,derivada
+term_60,flags,derivada
+has_emp_title,flags,feature nova
+purpose,categorias,original
+home_ownership,categorias,original
+verification_status,categorias,original
+verification_status_joint,categorias,original
+term,substituida,term_60 (flag 60 meses)
+emp_length,substituida,"emp_length_years (anos, numérica)"
+application_type,substituida,is_joint (flag)
+grade,substituida,grade_num (ordinal A=1..G=7)
+sub_grade,substituida,sub_grade_num (ordinal A1=1..G5=35)
+fico_range_high,descartada,Redundante: é sempre fico_range_low + 4.

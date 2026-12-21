@@ -1,0 +1,15 @@
+feature,colunas_origem,formula,razao,tratamento_omissos,regressao,classificacao
+loan_to_income,"loan_amnt, rendimento efetivo",loan_amnt / income_eff,Peso do empréstimo face ao rendimento anual.,Rendimento omisso -> omisso (imputado no pipeline).,sim,sim
+disposable_income_monthly,"rendimento efetivo, DTI efetivo",income_eff / 12 * (1 - dti_eff / 100),Rendimento mensal que sobra depois das dívidas atuais (capacidade de pagamento).,Rendimento ou DTI omisso -> omisso.,sim,sim
+nonmortgage_debt_to_income,"total_bal_ex_mort, rendimento efetivo",total_bal_ex_mort / income_eff,"Endividamento sem garantia (sem hipoteca), o mais arriscado.",Denominador omisso ou <= 0 -> omisso.,sim,sim
+revol_bal_to_income,"revol_bal, rendimento efetivo",revol_bal / income_eff,Dependência de crédito rotativo (cartões) face ao rendimento.,Denominador omisso ou <= 0 -> omisso.,sim,sim
+mortgage_debt_share,"tot_cur_bal, total_bal_ex_mort","(tot_cur_bal - total_bal_ex_mort) / tot_cur_bal, em [0, 1]",Fração da dívida que é hipoteca (com garantia): distingue proprietários endividados de quem depende de cartões.,Sem dívida -> 0; omissos -> omisso.,sim,sim
+avg_revolving_balance,"revol_bal, num_op_rev_tl",revol_bal / num_op_rev_tl,Saldo médio por conta rotativa aberta (concentração).,0 contas abertas -> omisso.,sim,sim
+avg_card_limit,"total_bc_limit, num_bc_tl",total_bc_limit / num_bc_tl,Limites altos sinalizam confiança de outros credores.,0 cartões -> 0; omissos -> omisso.,sim,sim
+open_to_total_acc_ratio,"open_acc, total_acc","open_acc / total_acc, em [0, 1]",Fração do historial de crédito que está ativa.,Denominador omisso -> omisso.,sim,sim
+recent_accounts_share,"acc_open_past_24mths, total_acc","acc_open_past_24mths / total_acc, em [0, 1]",Abertura recente de muitas contas pode indicar aperto.,Denominador omisso -> omisso.,sim,sim
+adverse_records_total,"pub_rec, collections_12_mths_ex_med, chargeoff_within_12_mths, tax_liens",soma das quatro contagens,Indicador único de registos negativos prévios no bureau.,Soma dos disponíveis; todos omissos -> omisso.,sim,sim
+has_emp_title,emp_title,"1 se a profissão foi declarada, senão 0",Substitui o texto livre de 512 mil valores (decisão D4).,Nunca omisso.,sim,sim
+credit_history_years,"regressão: mo_sin_old_rev_tl_op | classificação: issue_d, earliest_cr_line",regressão: mo_sin_old_rev_tl_op / 12 | classificação: (issue_d - earliest_cr_line) em anos,Idade do historial de crédito. Na regressão não se usa a data de financiamento (enunciado: referência pré-preço).,Origem omissa -> omisso.,sim,sim
+dti_post_loan,"dti efetivo, installment, rendimento",dti_eff + 100 * installment / (income_eff / 12),DTI incluindo a nova prestação (o dti original exclui-a).,Rendimento omisso -> omisso.,não,sim
+installment_to_disposable,"installment, rendimento e DTI efetivos","installment / max(rendimento livre, installment), em (0, 1]",Fração do rendimento livre consumida pela nova prestação; 1 = consome tudo.,Rendimento/DTI omisso -> omisso.,não,sim
