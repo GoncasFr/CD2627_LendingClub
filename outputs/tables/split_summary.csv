@@ -1,0 +1,7 @@
+coorte,particao,n,emissao_de,emissao_ate,alvo_media,alvo_desvio,pct_Good standing,pct_At risk,pct_Default,pct_Fully Paid
+regressao,treino,1669524,2013-01,2017-12,13.207,4.765,,,,
+regressao,teste,495242,2018-01,2018-12,12.729,5.15,,,,
+classificacao,treino,1036660,2013-01,2016-12,,,79.13,0.97,19.89,
+classificacao,teste,249789,2017-01,2018-12,,,71.1,9.67,19.23,
+madura,treino,297374,2013-01,2014-12,,,,,14.57,85.43
+madura,teste,283026,2015-01,2015-12,,,,,14.89,85.11

@@ -1,0 +1,17 @@
+conjunto,etapa,n_antes,n_removidos,n_depois
+accepted_limpeza,Linhas lidas do ficheiro accepted,2260701,0,2260701
+accepted_limpeza,Removidas linhas de rodapé do ficheiro (sem montante nem data),2260701,33,2260668
+accepted_limpeza,Removidos 'Does not meet the credit policy' (aprovados fora da política de crédito normal),2260668,2749,2257919
+regressao,Empréstimos após limpeza determinística,2257919,0,2257919
+regressao,"Emitidos fora de [2013-01, 2019-01) (D1: esquema de bureau incompleto antes de 2013)",2257919,93153,2164766
+regressao,Sem int_rate,2164766,0,2164766
+classificacao,Empréstimos após limpeza determinística,2257919,0,2257919
+classificacao,"Emitidos fora de [2013-01, 2019-01) (D1: esquema de bureau incompleto antes de 2013)",2257919,93153,2164766
+classificacao,Removidos Current (desfecho ainda desconhecido na fotografia),2164766,878317,1286449
+classificacao,Estados sem correspondência no alvo de 3 classes,1286449,0,1286449
+madura,Empréstimos após limpeza determinística,2257919,0,2257919
+madura,"Emitidos fora de [2013-01, 2019-01) (D1: esquema de bureau incompleto antes de 2013)",2257919,93153,2164766
+madura,Prazo contratual não terminado até 2018-12 (fotografia 2019-03 menos margem de 3 meses),2164766,1584209,580557
+madura,Ainda Current/Late/Grace apesar de maduros (rótulo não final),580557,157,580400
+rejected,Linhas lidas do ficheiro rejected,27648741,0,27648741
+rejected,Removidos pedidos fora do período da coorte,27648741,755491,26893250

@@ -1,0 +1,152 @@
+coluna,grupo,papel,regressao,classificacao,motivo
+id,administrativa,excluida,não,não,"Identificador, texto livre, constante ou redundante com purpose; sem valor preditivo legítimo."
+member_id,administrativa,excluida,não,não,"Identificador, texto livre, constante ou redundante com purpose; sem valor preditivo legítimo."
+loan_amnt,candidatura,preditor,sim,sim,Declarado pelo candidato no pedido; disponível antes da precificação.
+funded_amnt,processo_de_financiamento,excluida,não,não,Depende do processo de financiamento; disponibilidade no momento de previsão incerta (enunciado: excluir).
+funded_amnt_inv,processo_de_financiamento,excluida,não,não,Depende do processo de financiamento; disponibilidade no momento de previsão incerta (enunciado: excluir).
+term,candidatura,preditor,sim,sim,Declarado pelo candidato no pedido; disponível antes da precificação.
+int_rate,preco_atribuido,preditor,não,sim,"Fixado pela plataforma na precificação: proibido na regressão (trivializa/inverte int_rate), permitido após precificação na classificação."
+installment,preco_atribuido,preditor,não,sim,"Fixado pela plataforma na precificação: proibido na regressão (trivializa/inverte int_rate), permitido após precificação na classificação."
+grade,preco_atribuido,preditor,não,sim,"Fixado pela plataforma na precificação: proibido na regressão (trivializa/inverte int_rate), permitido após precificação na classificação."
+sub_grade,preco_atribuido,preditor,não,sim,"Fixado pela plataforma na precificação: proibido na regressão (trivializa/inverte int_rate), permitido após precificação na classificação."
+emp_title,texto_livre,so_para_derivar,não,não,512 mil valores de texto livre: só se deriva a flag has_emp_title (D4).
+emp_length,candidatura,preditor,sim,sim,Declarado pelo candidato no pedido; disponível antes da precificação.
+home_ownership,candidatura,preditor,sim,sim,Declarado pelo candidato no pedido; disponível antes da precificação.
+annual_inc,candidatura,preditor,sim,sim,Declarado pelo candidato no pedido; disponível antes da precificação.
+verification_status,verificacao,preditor,não,sim,"A verificação de rendimento pode ocorrer depois da precificação: excluída na regressão, permitida na originação (D5)."
+issue_d,data,data_particao,não,não,"Mês de financiamento: usado para coortes e partições temporais, não como preditor."
+loan_status,alvo,alvo,não,não,Define o alvo da classificação; nunca é preditor.
+pymnt_plan,administrativa,excluida,não,não,"Identificador, texto livre, constante ou redundante com purpose; sem valor preditivo legítimo."
+url,administrativa,excluida,não,não,"Identificador, texto livre, constante ou redundante com purpose; sem valor preditivo legítimo."
+desc,administrativa,excluida,não,não,"Identificador, texto livre, constante ou redundante com purpose; sem valor preditivo legítimo."
+purpose,candidatura,preditor,sim,sim,Declarado pelo candidato no pedido; disponível antes da precificação.
+title,administrativa,excluida,não,não,"Identificador, texto livre, constante ou redundante com purpose; sem valor preditivo legítimo."
+zip_code,geografia_sensivel,excluida,não,não,Proxy geográfico sensível de alta cardinalidade (956 valores) (D4).
+addr_state,geografia_sensivel,equidade_e_clustering,não,não,Proxy geográfico sensível: fora dos modelos; usado na análise de equidade e no clustering de estados (D4).
+dti,candidatura,preditor,sim,sim,Declarado pelo candidato no pedido; disponível antes da precificação.
+delinq_2yrs,historial_bureau,preditor,sim,sim,"Historial de crédito anterior ao pedido; completo desde 2013 (D1). Nomes com 'delinq' descrevem o passado, não o desfecho deste empréstimo."
+earliest_cr_line,data,so_para_derivar,não,não,Data bruta; usada apenas para derivar a idade do historial na classificação (relativa a issue_d).
+fico_range_low,historial_bureau,preditor,sim,sim,"Historial de crédito anterior ao pedido; completo desde 2013 (D1). Nomes com 'delinq' descrevem o passado, não o desfecho deste empréstimo."
+fico_range_high,historial_bureau,preditor,sim,sim,"Historial de crédito anterior ao pedido; completo desde 2013 (D1). Nomes com 'delinq' descrevem o passado, não o desfecho deste empréstimo."
+inq_last_6mths,historial_bureau,preditor,sim,sim,"Historial de crédito anterior ao pedido; completo desde 2013 (D1). Nomes com 'delinq' descrevem o passado, não o desfecho deste empréstimo."
+mths_since_last_delinq,historial_bureau,preditor,sim,sim,"Historial de crédito anterior ao pedido; completo desde 2013 (D1). Nomes com 'delinq' descrevem o passado, não o desfecho deste empréstimo."
+mths_since_last_record,historial_bureau,preditor,sim,sim,"Historial de crédito anterior ao pedido; completo desde 2013 (D1). Nomes com 'delinq' descrevem o passado, não o desfecho deste empréstimo."
+open_acc,historial_bureau,preditor,sim,sim,"Historial de crédito anterior ao pedido; completo desde 2013 (D1). Nomes com 'delinq' descrevem o passado, não o desfecho deste empréstimo."
+pub_rec,historial_bureau,preditor,sim,sim,"Historial de crédito anterior ao pedido; completo desde 2013 (D1). Nomes com 'delinq' descrevem o passado, não o desfecho deste empréstimo."
+revol_bal,historial_bureau,preditor,sim,sim,"Historial de crédito anterior ao pedido; completo desde 2013 (D1). Nomes com 'delinq' descrevem o passado, não o desfecho deste empréstimo."
+revol_util,historial_bureau,preditor,sim,sim,"Historial de crédito anterior ao pedido; completo desde 2013 (D1). Nomes com 'delinq' descrevem o passado, não o desfecho deste empréstimo."
+total_acc,historial_bureau,preditor,sim,sim,"Historial de crédito anterior ao pedido; completo desde 2013 (D1). Nomes com 'delinq' descrevem o passado, não o desfecho deste empréstimo."
+initial_list_status,processo_de_financiamento,excluida,não,não,Depende do processo de financiamento; disponibilidade no momento de previsão incerta (enunciado: excluir).
+out_prncp,leakage_pos_originacao,excluida,não,não,"Informação posterior à originação (pagamentos, cobranças, hardship, settlement); proibida pelo enunciado."
+out_prncp_inv,leakage_pos_originacao,excluida,não,não,"Informação posterior à originação (pagamentos, cobranças, hardship, settlement); proibida pelo enunciado."
+total_pymnt,leakage_pos_originacao,excluida,não,não,"Informação posterior à originação (pagamentos, cobranças, hardship, settlement); proibida pelo enunciado."
+total_pymnt_inv,leakage_pos_originacao,excluida,não,não,"Informação posterior à originação (pagamentos, cobranças, hardship, settlement); proibida pelo enunciado."
+total_rec_prncp,leakage_pos_originacao,excluida,não,não,"Informação posterior à originação (pagamentos, cobranças, hardship, settlement); proibida pelo enunciado."
+total_rec_int,leakage_pos_originacao,excluida,não,não,"Informação posterior à originação (pagamentos, cobranças, hardship, settlement); proibida pelo enunciado."
+total_rec_late_fee,leakage_pos_originacao,excluida,não,não,"Informação posterior à originação (pagamentos, cobranças, hardship, settlement); proibida pelo enunciado."
+recoveries,leakage_pos_originacao,excluida,não,não,"Informação posterior à originação (pagamentos, cobranças, hardship, settlement); proibida pelo enunciado."
+collection_recovery_fee,leakage_pos_originacao,excluida,não,não,"Informação posterior à originação (pagamentos, cobranças, hardship, settlement); proibida pelo enunciado."
+last_pymnt_d,leakage_pos_originacao,excluida,não,não,"Informação posterior à originação (pagamentos, cobranças, hardship, settlement); proibida pelo enunciado."
+last_pymnt_amnt,leakage_pos_originacao,excluida,não,não,"Informação posterior à originação (pagamentos, cobranças, hardship, settlement); proibida pelo enunciado."
+next_pymnt_d,leakage_pos_originacao,excluida,não,não,"Informação posterior à originação (pagamentos, cobranças, hardship, settlement); proibida pelo enunciado."
+last_credit_pull_d,leakage_pos_originacao,excluida,não,não,"Informação posterior à originação (pagamentos, cobranças, hardship, settlement); proibida pelo enunciado."
+last_fico_range_high,leakage_pos_originacao,excluida,não,não,"Informação posterior à originação (pagamentos, cobranças, hardship, settlement); proibida pelo enunciado."
+last_fico_range_low,leakage_pos_originacao,excluida,não,não,"Informação posterior à originação (pagamentos, cobranças, hardship, settlement); proibida pelo enunciado."
+collections_12_mths_ex_med,historial_bureau,preditor,sim,sim,"Historial de crédito anterior ao pedido; completo desde 2013 (D1). Nomes com 'delinq' descrevem o passado, não o desfecho deste empréstimo."
+mths_since_last_major_derog,historial_bureau,preditor,sim,sim,"Historial de crédito anterior ao pedido; completo desde 2013 (D1). Nomes com 'delinq' descrevem o passado, não o desfecho deste empréstimo."
+policy_code,administrativa,excluida,não,não,"Identificador, texto livre, constante ou redundante com purpose; sem valor preditivo legítimo."
+application_type,pedido_conjunto,preditor,sim,sim,Disponível na candidatura. Nos pedidos individuais o omisso significa 'não aplicável' (nunca substituído por zero).
+annual_inc_joint,pedido_conjunto,preditor,sim,sim,Disponível na candidatura. Nos pedidos individuais o omisso significa 'não aplicável' (nunca substituído por zero).
+dti_joint,pedido_conjunto,preditor,sim,sim,Disponível na candidatura. Nos pedidos individuais o omisso significa 'não aplicável' (nunca substituído por zero).
+verification_status_joint,verificacao,preditor,não,sim,"Igual a verification_status, para pedidos conjuntos (D5)."
+acc_now_delinq,historial_bureau,preditor,sim,sim,"Historial de crédito anterior ao pedido; completo desde 2013 (D1). Nomes com 'delinq' descrevem o passado, não o desfecho deste empréstimo."
+tot_coll_amt,historial_bureau,preditor,sim,sim,"Historial de crédito anterior ao pedido; completo desde 2013 (D1). Nomes com 'delinq' descrevem o passado, não o desfecho deste empréstimo."
+tot_cur_bal,historial_bureau,preditor,sim,sim,"Historial de crédito anterior ao pedido; completo desde 2013 (D1). Nomes com 'delinq' descrevem o passado, não o desfecho deste empréstimo."
+open_acc_6m,bureau_bloco_B_2016,excluida,não,não,Só recolhido a partir de 2016; incluí-lo obrigaria a cortar a coorte (D2).
+open_act_il,bureau_bloco_B_2016,excluida,não,não,Só recolhido a partir de 2016; incluí-lo obrigaria a cortar a coorte (D2).
+open_il_12m,bureau_bloco_B_2016,excluida,não,não,Só recolhido a partir de 2016; incluí-lo obrigaria a cortar a coorte (D2).
+open_il_24m,bureau_bloco_B_2016,excluida,não,não,Só recolhido a partir de 2016; incluí-lo obrigaria a cortar a coorte (D2).
+mths_since_rcnt_il,bureau_bloco_B_2016,excluida,não,não,Só recolhido a partir de 2016; incluí-lo obrigaria a cortar a coorte (D2).
+total_bal_il,bureau_bloco_B_2016,excluida,não,não,Só recolhido a partir de 2016; incluí-lo obrigaria a cortar a coorte (D2).
+il_util,bureau_bloco_B_2016,excluida,não,não,Só recolhido a partir de 2016; incluí-lo obrigaria a cortar a coorte (D2).
+open_rv_12m,bureau_bloco_B_2016,excluida,não,não,Só recolhido a partir de 2016; incluí-lo obrigaria a cortar a coorte (D2).
+open_rv_24m,bureau_bloco_B_2016,excluida,não,não,Só recolhido a partir de 2016; incluí-lo obrigaria a cortar a coorte (D2).
+max_bal_bc,bureau_bloco_B_2016,excluida,não,não,Só recolhido a partir de 2016; incluí-lo obrigaria a cortar a coorte (D2).
+all_util,bureau_bloco_B_2016,excluida,não,não,Só recolhido a partir de 2016; incluí-lo obrigaria a cortar a coorte (D2).
+total_rev_hi_lim,historial_bureau,preditor,sim,sim,"Historial de crédito anterior ao pedido; completo desde 2013 (D1). Nomes com 'delinq' descrevem o passado, não o desfecho deste empréstimo."
+inq_fi,bureau_bloco_B_2016,excluida,não,não,Só recolhido a partir de 2016; incluí-lo obrigaria a cortar a coorte (D2).
+total_cu_tl,bureau_bloco_B_2016,excluida,não,não,Só recolhido a partir de 2016; incluí-lo obrigaria a cortar a coorte (D2).
+inq_last_12m,bureau_bloco_B_2016,excluida,não,não,Só recolhido a partir de 2016; incluí-lo obrigaria a cortar a coorte (D2).
+acc_open_past_24mths,historial_bureau,preditor,sim,sim,"Historial de crédito anterior ao pedido; completo desde 2013 (D1). Nomes com 'delinq' descrevem o passado, não o desfecho deste empréstimo."
+avg_cur_bal,historial_bureau,preditor,sim,sim,"Historial de crédito anterior ao pedido; completo desde 2013 (D1). Nomes com 'delinq' descrevem o passado, não o desfecho deste empréstimo."
+bc_open_to_buy,historial_bureau,preditor,sim,sim,"Historial de crédito anterior ao pedido; completo desde 2013 (D1). Nomes com 'delinq' descrevem o passado, não o desfecho deste empréstimo."
+bc_util,historial_bureau,preditor,sim,sim,"Historial de crédito anterior ao pedido; completo desde 2013 (D1). Nomes com 'delinq' descrevem o passado, não o desfecho deste empréstimo."
+chargeoff_within_12_mths,historial_bureau,preditor,sim,sim,"Historial de crédito anterior ao pedido; completo desde 2013 (D1). Nomes com 'delinq' descrevem o passado, não o desfecho deste empréstimo."
+delinq_amnt,historial_bureau,preditor,sim,sim,"Historial de crédito anterior ao pedido; completo desde 2013 (D1). Nomes com 'delinq' descrevem o passado, não o desfecho deste empréstimo."
+mo_sin_old_il_acct,historial_bureau,preditor,sim,sim,"Historial de crédito anterior ao pedido; completo desde 2013 (D1). Nomes com 'delinq' descrevem o passado, não o desfecho deste empréstimo."
+mo_sin_old_rev_tl_op,historial_bureau,preditor,sim,sim,"Historial de crédito anterior ao pedido; completo desde 2013 (D1). Nomes com 'delinq' descrevem o passado, não o desfecho deste empréstimo."
+mo_sin_rcnt_rev_tl_op,historial_bureau,preditor,sim,sim,"Historial de crédito anterior ao pedido; completo desde 2013 (D1). Nomes com 'delinq' descrevem o passado, não o desfecho deste empréstimo."
+mo_sin_rcnt_tl,historial_bureau,preditor,sim,sim,"Historial de crédito anterior ao pedido; completo desde 2013 (D1). Nomes com 'delinq' descrevem o passado, não o desfecho deste empréstimo."
+mort_acc,historial_bureau,preditor,sim,sim,"Historial de crédito anterior ao pedido; completo desde 2013 (D1). Nomes com 'delinq' descrevem o passado, não o desfecho deste empréstimo."
+mths_since_recent_bc,historial_bureau,preditor,sim,sim,"Historial de crédito anterior ao pedido; completo desde 2013 (D1). Nomes com 'delinq' descrevem o passado, não o desfecho deste empréstimo."
+mths_since_recent_bc_dlq,historial_bureau,preditor,sim,sim,"Historial de crédito anterior ao pedido; completo desde 2013 (D1). Nomes com 'delinq' descrevem o passado, não o desfecho deste empréstimo."
+mths_since_recent_inq,historial_bureau,preditor,sim,sim,"Historial de crédito anterior ao pedido; completo desde 2013 (D1). Nomes com 'delinq' descrevem o passado, não o desfecho deste empréstimo."
+mths_since_recent_revol_delinq,historial_bureau,preditor,sim,sim,"Historial de crédito anterior ao pedido; completo desde 2013 (D1). Nomes com 'delinq' descrevem o passado, não o desfecho deste empréstimo."
+num_accts_ever_120_pd,historial_bureau,preditor,sim,sim,"Historial de crédito anterior ao pedido; completo desde 2013 (D1). Nomes com 'delinq' descrevem o passado, não o desfecho deste empréstimo."
+num_actv_bc_tl,historial_bureau,preditor,sim,sim,"Historial de crédito anterior ao pedido; completo desde 2013 (D1). Nomes com 'delinq' descrevem o passado, não o desfecho deste empréstimo."
+num_actv_rev_tl,historial_bureau,preditor,sim,sim,"Historial de crédito anterior ao pedido; completo desde 2013 (D1). Nomes com 'delinq' descrevem o passado, não o desfecho deste empréstimo."
+num_bc_sats,historial_bureau,preditor,sim,sim,"Historial de crédito anterior ao pedido; completo desde 2013 (D1). Nomes com 'delinq' descrevem o passado, não o desfecho deste empréstimo."
+num_bc_tl,historial_bureau,preditor,sim,sim,"Historial de crédito anterior ao pedido; completo desde 2013 (D1). Nomes com 'delinq' descrevem o passado, não o desfecho deste empréstimo."
+num_il_tl,historial_bureau,preditor,sim,sim,"Historial de crédito anterior ao pedido; completo desde 2013 (D1). Nomes com 'delinq' descrevem o passado, não o desfecho deste empréstimo."
+num_op_rev_tl,historial_bureau,preditor,sim,sim,"Historial de crédito anterior ao pedido; completo desde 2013 (D1). Nomes com 'delinq' descrevem o passado, não o desfecho deste empréstimo."
+num_rev_accts,historial_bureau,preditor,sim,sim,"Historial de crédito anterior ao pedido; completo desde 2013 (D1). Nomes com 'delinq' descrevem o passado, não o desfecho deste empréstimo."
+num_rev_tl_bal_gt_0,historial_bureau,preditor,sim,sim,"Historial de crédito anterior ao pedido; completo desde 2013 (D1). Nomes com 'delinq' descrevem o passado, não o desfecho deste empréstimo."
+num_sats,historial_bureau,preditor,sim,sim,"Historial de crédito anterior ao pedido; completo desde 2013 (D1). Nomes com 'delinq' descrevem o passado, não o desfecho deste empréstimo."
+num_tl_120dpd_2m,historial_bureau,preditor,sim,sim,"Historial de crédito anterior ao pedido; completo desde 2013 (D1). Nomes com 'delinq' descrevem o passado, não o desfecho deste empréstimo."
+num_tl_30dpd,historial_bureau,preditor,sim,sim,"Historial de crédito anterior ao pedido; completo desde 2013 (D1). Nomes com 'delinq' descrevem o passado, não o desfecho deste empréstimo."
+num_tl_90g_dpd_24m,historial_bureau,preditor,sim,sim,"Historial de crédito anterior ao pedido; completo desde 2013 (D1). Nomes com 'delinq' descrevem o passado, não o desfecho deste empréstimo."
+num_tl_op_past_12m,historial_bureau,preditor,sim,sim,"Historial de crédito anterior ao pedido; completo desde 2013 (D1). Nomes com 'delinq' descrevem o passado, não o desfecho deste empréstimo."
+pct_tl_nvr_dlq,historial_bureau,preditor,sim,sim,"Historial de crédito anterior ao pedido; completo desde 2013 (D1). Nomes com 'delinq' descrevem o passado, não o desfecho deste empréstimo."
+percent_bc_gt_75,historial_bureau,preditor,sim,sim,"Historial de crédito anterior ao pedido; completo desde 2013 (D1). Nomes com 'delinq' descrevem o passado, não o desfecho deste empréstimo."
+pub_rec_bankruptcies,historial_bureau,preditor,sim,sim,"Historial de crédito anterior ao pedido; completo desde 2013 (D1). Nomes com 'delinq' descrevem o passado, não o desfecho deste empréstimo."
+tax_liens,historial_bureau,preditor,sim,sim,"Historial de crédito anterior ao pedido; completo desde 2013 (D1). Nomes com 'delinq' descrevem o passado, não o desfecho deste empréstimo."
+tot_hi_cred_lim,historial_bureau,preditor,sim,sim,"Historial de crédito anterior ao pedido; completo desde 2013 (D1). Nomes com 'delinq' descrevem o passado, não o desfecho deste empréstimo."
+total_bal_ex_mort,historial_bureau,preditor,sim,sim,"Historial de crédito anterior ao pedido; completo desde 2013 (D1). Nomes com 'delinq' descrevem o passado, não o desfecho deste empréstimo."
+total_bc_limit,historial_bureau,preditor,sim,sim,"Historial de crédito anterior ao pedido; completo desde 2013 (D1). Nomes com 'delinq' descrevem o passado, não o desfecho deste empréstimo."
+total_il_high_credit_limit,historial_bureau,preditor,sim,sim,"Historial de crédito anterior ao pedido; completo desde 2013 (D1). Nomes com 'delinq' descrevem o passado, não o desfecho deste empréstimo."
+revol_bal_joint,segundo_mutuario_2017,excluida,não,não,Só recolhido a partir de 2017 e apenas em pedidos conjuntos (D2).
+sec_app_fico_range_low,segundo_mutuario_2017,excluida,não,não,Só recolhido a partir de 2017 e apenas em pedidos conjuntos (D2).
+sec_app_fico_range_high,segundo_mutuario_2017,excluida,não,não,Só recolhido a partir de 2017 e apenas em pedidos conjuntos (D2).
+sec_app_earliest_cr_line,segundo_mutuario_2017,excluida,não,não,Só recolhido a partir de 2017 e apenas em pedidos conjuntos (D2).
+sec_app_inq_last_6mths,segundo_mutuario_2017,excluida,não,não,Só recolhido a partir de 2017 e apenas em pedidos conjuntos (D2).
+sec_app_mort_acc,segundo_mutuario_2017,excluida,não,não,Só recolhido a partir de 2017 e apenas em pedidos conjuntos (D2).
+sec_app_open_acc,segundo_mutuario_2017,excluida,não,não,Só recolhido a partir de 2017 e apenas em pedidos conjuntos (D2).
+sec_app_revol_util,segundo_mutuario_2017,excluida,não,não,Só recolhido a partir de 2017 e apenas em pedidos conjuntos (D2).
+sec_app_open_act_il,segundo_mutuario_2017,excluida,não,não,Só recolhido a partir de 2017 e apenas em pedidos conjuntos (D2).
+sec_app_num_rev_accts,segundo_mutuario_2017,excluida,não,não,Só recolhido a partir de 2017 e apenas em pedidos conjuntos (D2).
+sec_app_chargeoff_within_12_mths,segundo_mutuario_2017,excluida,não,não,Só recolhido a partir de 2017 e apenas em pedidos conjuntos (D2).
+sec_app_collections_12_mths_ex_med,segundo_mutuario_2017,excluida,não,não,Só recolhido a partir de 2017 e apenas em pedidos conjuntos (D2).
+sec_app_mths_since_last_major_derog,segundo_mutuario_2017,excluida,não,não,Só recolhido a partir de 2017 e apenas em pedidos conjuntos (D2).
+hardship_flag,leakage_pos_originacao,excluida,não,não,"Informação posterior à originação (pagamentos, cobranças, hardship, settlement); proibida pelo enunciado."
+hardship_type,leakage_pos_originacao,excluida,não,não,"Informação posterior à originação (pagamentos, cobranças, hardship, settlement); proibida pelo enunciado."
+hardship_reason,leakage_pos_originacao,excluida,não,não,"Informação posterior à originação (pagamentos, cobranças, hardship, settlement); proibida pelo enunciado."
+hardship_status,leakage_pos_originacao,excluida,não,não,"Informação posterior à originação (pagamentos, cobranças, hardship, settlement); proibida pelo enunciado."
+deferral_term,leakage_pos_originacao,excluida,não,não,"Informação posterior à originação (pagamentos, cobranças, hardship, settlement); proibida pelo enunciado."
+hardship_amount,leakage_pos_originacao,excluida,não,não,"Informação posterior à originação (pagamentos, cobranças, hardship, settlement); proibida pelo enunciado."
+hardship_start_date,leakage_pos_originacao,excluida,não,não,"Informação posterior à originação (pagamentos, cobranças, hardship, settlement); proibida pelo enunciado."
+hardship_end_date,leakage_pos_originacao,excluida,não,não,"Informação posterior à originação (pagamentos, cobranças, hardship, settlement); proibida pelo enunciado."
+payment_plan_start_date,leakage_pos_originacao,excluida,não,não,"Informação posterior à originação (pagamentos, cobranças, hardship, settlement); proibida pelo enunciado."
+hardship_length,leakage_pos_originacao,excluida,não,não,"Informação posterior à originação (pagamentos, cobranças, hardship, settlement); proibida pelo enunciado."
+hardship_dpd,leakage_pos_originacao,excluida,não,não,"Informação posterior à originação (pagamentos, cobranças, hardship, settlement); proibida pelo enunciado."
+hardship_loan_status,leakage_pos_originacao,excluida,não,não,"Informação posterior à originação (pagamentos, cobranças, hardship, settlement); proibida pelo enunciado."
+orig_projected_additional_accrued_interest,leakage_pos_originacao,excluida,não,não,"Informação posterior à originação (pagamentos, cobranças, hardship, settlement); proibida pelo enunciado."
+hardship_payoff_balance_amount,leakage_pos_originacao,excluida,não,não,"Informação posterior à originação (pagamentos, cobranças, hardship, settlement); proibida pelo enunciado."
+hardship_last_payment_amount,leakage_pos_originacao,excluida,não,não,"Informação posterior à originação (pagamentos, cobranças, hardship, settlement); proibida pelo enunciado."
+disbursement_method,processo_de_financiamento,excluida,não,não,Depende do processo de financiamento; disponibilidade no momento de previsão incerta (enunciado: excluir).
+debt_settlement_flag,leakage_pos_originacao,excluida,não,não,"Informação posterior à originação (pagamentos, cobranças, hardship, settlement); proibida pelo enunciado."
+debt_settlement_flag_date,leakage_pos_originacao,excluida,não,não,"Informação posterior à originação (pagamentos, cobranças, hardship, settlement); proibida pelo enunciado."
+settlement_status,leakage_pos_originacao,excluida,não,não,"Informação posterior à originação (pagamentos, cobranças, hardship, settlement); proibida pelo enunciado."
+settlement_date,leakage_pos_originacao,excluida,não,não,"Informação posterior à originação (pagamentos, cobranças, hardship, settlement); proibida pelo enunciado."
+settlement_amount,leakage_pos_originacao,excluida,não,não,"Informação posterior à originação (pagamentos, cobranças, hardship, settlement); proibida pelo enunciado."
+settlement_percentage,leakage_pos_originacao,excluida,não,não,"Informação posterior à originação (pagamentos, cobranças, hardship, settlement); proibida pelo enunciado."
+settlement_term,leakage_pos_originacao,excluida,não,não,"Informação posterior à originação (pagamentos, cobranças, hardship, settlement); proibida pelo enunciado."

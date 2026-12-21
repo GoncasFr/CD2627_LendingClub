@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lendingclub"
+version = "0.2.0"
+description = "Projeto de Ciência de Dados (UMa 2026/27): risco de crédito e taxa de juro na LendingClub"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy",
+    "pandas",
+    "pyarrow",
+    "scikit-learn",
+    "scipy",
+    "matplotlib",
+    "seaborn",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "jupyter"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["lendingclub*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

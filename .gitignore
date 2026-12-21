@@ -23,3 +23,9 @@ reports/*.fdb_latexmk
 .DS_Store
 Thumbs.db
 /docs
+
+# Dados processados (grandes, geram-se com scripts/build_datasets.py)
+datasets/processed/
+# Ficheiros gerados pela instalação do pacote
+*.egg-info/
+.pytest_cache/
