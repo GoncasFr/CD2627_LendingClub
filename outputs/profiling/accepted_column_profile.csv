@@ -1,0 +1,152 @@
+coluna,grupo_enunciado,dtype,n_omissos,pct_omissos,n_unicos,top3_valores,min,p01,mediana,p99,max,n_zeros,n_negativos
+id,administrativa,str,0,0.0,2260668,68407277 (1) | 68355089 (1) | 68341763 (1),,,,,,,
+member_id,administrativa,float64,2260668,100.0,0,,,,,,,,
+loan_amnt,depende_da_tarefa,float64,0,0.0,1572,,500.0,1525.0,12900.0,40000.0,40000.0,0.0,0.0
+funded_amnt,depende_da_tarefa,float64,0,0.0,1572,,500.0,1516.7500000000473,12875.0,40000.0,40000.0,0.0,0.0
+funded_amnt_inv,depende_da_tarefa,float64,0,0.0,10057,,0.0,1500.0,12800.0,40000.0,40000.0,233.0,0.0
+term,depende_da_tarefa,str,0,0.0,2," 36 months (1,609,754) |  60 months (650,914)",,,,,,,
+int_rate,depende_da_tarefa,float64,0,0.0,673,,5.31,5.32,12.62,26.77,30.99,0.0,0.0
+installment,depende_da_tarefa,float64,0,0.0,93301,,4.93,53.46,377.99,1238.46,1719.83,0.0,0.0
+grade,depende_da_tarefa,str,0,0.0,7,"B (663,557) | C (650,053) | A (433,027)",,,,,,,
+sub_grade,depende_da_tarefa,str,0,0.0,35,"C1 (145,903) | B5 (140,288) | B4 (139,793)",,,,,,,
+emp_title,baseline_candidata,str,166969,7.386,512694,"Teacher (38,824) | Manager (34,298) | Owner (21,977)",,,,,,,
+emp_length,baseline_candidata,str,146907,6.498,11,"10+ years (748,005) | 2 years (203,677) | < 1 year (189,988)",,,,,,,
+home_ownership,baseline_candidata,str,0,0.0,6,"MORTGAGE (1,111,450) | RENT (894,929) | OWN (253,057)",,,,,,,
+annual_inc,baseline_candidata,float64,4,0.0,89368,,0.0,16800.0,65000.0,270000.0,110000000.0,1667.0,0.0
+verification_status,depende_da_tarefa,str,0,0.0,3,"Source Verified (886,231) | Not Verified (744,806) | Verified (629,631)",,,,,,,
+issue_d,depende_da_tarefa,str,0,0.0,139,"Mar-2016 (61,992) | Oct-2015 (48,631) | May-2018 (46,311)",,,,,,,
+loan_status,alvo,str,0,0.0,9,"Fully Paid (1,076,751) | Current (878,317) | Charged Off (268,559)",,,,,,,
+pymnt_plan,administrativa,str,0,0.0,2,"n (2,260,048) | y (620)",,,,,,,
+url,administrativa,str,0,0.0,2260668,https://lendingclub.com/browse/loanDetai (1) | https://lendingclub.com/browse/loanDetai (1) | https://lendingclub.com/browse/loanDetai (1),,,,,,,
+desc,administrativa,str,2134603,94.424,124500,  (252) | Debt Consolidation (13) |   Borrower added on 03/17/14 > Debt cons (11),,,,,,,
+purpose,depende_da_tarefa,str,0,0.0,14,"debt_consolidation (1,277,877) | credit_card (516,971) | home_improvement (150,457)",,,,,,,
+title,depende_da_tarefa,str,23326,1.032,63154,"Debt consolidation (1,153,293) | Credit card refinancing (469,691) | Home improvement (137,437)",,,,,,,
+zip_code,baseline_candidata,str,1,0.0,956,"112xx (23,908) | 945xx (23,782) | 750xx (23,649)",,,,,,,
+addr_state,baseline_candidata,str,0,0.0,51,"CA (314,533) | NY (186,389) | TX (186,335)",,,,,,,
+dti,baseline_candidata,float64,1711,0.076,10845,,-1.0,1.72,17.84,42.71,999.0,1732.0,2.0
+delinq_2yrs,baseline_candidata,float64,29,0.001,37,,0.0,0.0,0.0,4.0,58.0,1839108.0,0.0
+earliest_cr_line,baseline_candidata,str,29,0.001,754,"Sep-2004 (15,400) | Sep-2003 (15,215) | Sep-2005 (14,780)",,,,,,,
+fico_range_low,baseline_candidata,float64,0,0.0,48,,610.0,660.0,690.0,805.0,845.0,0.0,0.0
+fico_range_high,baseline_candidata,float64,0,0.0,48,,614.0,664.0,694.0,809.0,850.0,0.0,0.0
+inq_last_6mths,baseline_candidata,float64,30,0.001,28,,0.0,0.0,0.0,4.0,33.0,1381722.0,0.0
+mths_since_last_delinq,por_decidir,float64,1158502,51.246,173,,0.0,2.0,31.0,81.0,226.0,2637.0,0.0
+mths_since_last_record,por_decidir,float64,1901512,84.113,129,,0.0,7.0,74.0,118.0,129.0,1296.0,0.0
+open_acc,baseline_candidata,float64,29,0.001,91,,0.0,3.0,11.0,30.0,101.0,56.0,0.0
+pub_rec,baseline_candidata,float64,29,0.001,43,,0.0,0.0,0.0,2.0,86.0,1902758.0,0.0
+revol_bal,baseline_candidata,float64,0,0.0,102251,,0.0,126.0,11324.0,97929.98000000045,2904836.0,12562.0,0.0
+revol_util,baseline_candidata,float64,1802,0.08,1430,,0.0,0.9,50.3,98.1,892.3,13069.0,0.0
+total_acc,baseline_candidata,float64,29,0.001,152,,1.0,5.0,22.0,60.0,176.0,0.0,0.0
+initial_list_status,depende_da_tarefa,str,0,0.0,2,"w (1,535,467) | f (725,201)",,,,,,,
+out_prncp,leakage_proibida,float64,0,0.0,356141,,0.0,0.0,0.0,31772.77,40000.0,1352764.0,0.0
+out_prncp_inv,leakage_proibida,float64,0,0.0,368481,,0.0,0.0,0.0,31772.77,40000.0,1352764.0,0.0
+total_pymnt,leakage_proibida,float64,0,0.0,1633864,,0.0,586.18,9329.72,42836.2352151757,63296.877916990896,949.0,0.0
+total_pymnt_inv,leakage_proibida,float64,0,0.0,1311099,,0.0,576.15,9309.675,42811.82550000003,63296.88,1227.0,0.0
+total_rec_prncp,leakage_proibida,float64,0,0.0,486463,,0.0,330.07,7000.0,35000.0,40000.0,2576.0,0.0
+total_rec_int,leakage_proibida,float64,0,0.0,635921,,0.0,47.66,1525.94,13090.849700000006,28192.5,2656.0,0.0
+total_rec_late_fee,leakage_proibida,float64,0,0.0,18375,,-9.5e-09,0.0,0.0,43.21,1484.34,2173513.0,8.0
+recoveries,leakage_proibida,float64,0,0.0,132777,,0.0,0.0,0.0,3453.88,39859.55,2075236.0,0.0
+collection_recovery_fee,leakage_proibida,float64,0,0.0,146222,,0.0,0.0,0.0,598.5,7174.719,2083655.0,0.0
+last_pymnt_d,leakage_proibida,str,2427,0.107,136,"Mar-2019 (853,003) | Feb-2019 (97,074) | Aug-2018 (39,615)",,,,,,,
+last_pymnt_amnt,leakage_proibida,float64,0,0.0,704467,,0.0,7.5,600.57,28230.86590000002,42192.05,2893.0,0.0
+next_pymnt_d,leakage_proibida,str,1345310,59.509,106,"Apr-2019 (912,221) | Mar-2019 (277) | Mar-2011 (107)",,,,,,,
+last_credit_pull_d,leakage_proibida,str,72,0.003,141,"Mar-2019 (1,371,381) | Feb-2019 (76,956) | Jan-2019 (63,283)",,,,,,,
+last_fico_range_high,leakage_proibida,float64,0,0.0,72,,0.0,499.0,699.0,819.0,850.0,235.0,0.0
+last_fico_range_low,leakage_proibida,float64,0,0.0,71,,0.0,0.0,695.0,815.0,845.0,37326.0,0.0
+collections_12_mths_ex_med,historial_bureau_previo,float64,145,0.006,16,,0.0,0.0,0.0,1.0,20.0,2223085.0,0.0
+mths_since_last_major_derog,por_decidir,float64,1679893,74.31,183,,0.0,4.0,44.0,84.0,226.0,375.0,0.0
+policy_code,administrativa,float64,0,0.0,1,,1.0,1.0,1.0,1.0,1.0,0.0,0.0
+application_type,joint_secundario,str,0,0.0,2,"Individual (2,139,958) | Joint App (120,710)",,,,,,,
+annual_inc_joint,joint_secundario,float64,2139958,94.66,17633,,5693.51,36343.79,110000.0,350000.0,7874821.0,0.0,0.0
+dti_joint,joint_secundario,float64,2139962,94.661,4018,,0.0,3.38,18.84,37.67,69.49,18.0,0.0
+verification_status_joint,depende_da_tarefa,str,2144938,94.881,3,"Not Verified (57,403) | Source Verified (34,827) | Verified (23,500)",,,,,,,
+acc_now_delinq,historial_bureau_previo,float64,29,0.001,9,,0.0,0.0,0.0,0.0,14.0,2251857.0,0.0
+tot_coll_amt,historial_bureau_previo,float64,70276,3.109,15574,,0.0,0.0,0.0,4672.0,9152545.0,1856129.0,0.0
+tot_cur_bal,baseline_candidata,float64,70276,3.109,487688,,0.0,2692.0,79240.0,688045.0,9971659.0,959.0,0.0
+open_acc_6m,por_decidir,float64,866130,38.313,19,,0.0,0.0,1.0,5.0,18.0,627966.0,0.0
+open_act_il,por_decidir,float64,866129,38.313,54,,0.0,0.0,2.0,15.0,57.0,165848.0,0.0
+open_il_12m,por_decidir,float64,866129,38.313,19,,0.0,0.0,0.0,4.0,25.0,760254.0,0.0
+open_il_24m,por_decidir,float64,866129,38.313,31,,0.0,0.0,1.0,7.0,51.0,377489.0,0.0
+mths_since_rcnt_il,por_decidir,float64,909924,40.25,405,,0.0,1.0,13.0,135.0,511.0,653.0,0.0
+total_bal_il,por_decidir,float64,866129,38.313,162249,,0.0,0.0,23127.0,211283.23999999976,1837038.0,158666.0,0.0
+il_util,por_decidir,float64,1068850,47.28,280,,0.0,5.0,72.0,120.0,1000.0,6629.0,0.0
+open_rv_12m,por_decidir,float64,866129,38.313,29,,0.0,0.0,1.0,6.0,28.0,513716.0,0.0
+open_rv_24m,por_decidir,float64,866129,38.313,50,,0.0,0.0,2.0,12.0,60.0,223783.0,0.0
+max_bal_bc,por_decidir,float64,866129,38.313,33726,,0.0,0.0,4413.0,24958.0,1170668.0,35917.0,0.0
+all_util,por_decidir,float64,866348,38.323,188,,0.0,7.0,58.0,102.0,239.0,2873.0,0.0
+total_rev_hi_lim,por_decidir,float64,70276,3.109,34220,,0.0,2600.0,25400.0,163500.0,9999999.0,1366.0,0.0
+inq_fi,por_decidir,float64,866129,38.313,33,,0.0,0.0,1.0,7.0,48.0,697142.0,0.0
+total_cu_tl,por_decidir,float64,866130,38.313,62,,0.0,0.0,0.0,12.0,111.0,753128.0,0.0
+inq_last_12m,por_decidir,float64,866130,38.313,48,,0.0,0.0,1.0,11.0,67.0,400090.0,0.0
+acc_open_past_24mths,por_decidir,float64,50030,2.213,57,,0.0,0.0,4.0,15.0,64.0,100270.0,0.0
+avg_cur_bal,por_decidir,float64,70346,3.112,88597,,0.0,426.0,7335.0,74472.0,958084.0,906.0,0.0
+bc_open_to_buy,baseline_candidata,float64,74935,3.315,91500,,0.0,0.0,5442.0,79368.0,711140.0,30767.0,0.0
+bc_util,baseline_candidata,float64,76071,3.365,1494,,0.0,0.0,60.2,100.6,339.6,27885.0,0.0
+chargeoff_within_12_mths,historial_bureau_previo,float64,145,0.006,11,,0.0,0.0,0.0,0.0,10.0,2243339.0,0.0
+delinq_amnt,por_decidir,float64,29,0.001,2617,,0.0,0.0,0.0,0.0,249925.0,2253465.0,0.0
+mo_sin_old_il_acct,por_decidir,float64,139071,6.152,566,,0.0,11.0,130.0,275.0,999.0,16.0,0.0
+mo_sin_old_rev_tl_op,baseline_candidata,float64,70277,3.109,787,,1.0,28.0,164.0,479.0,999.0,0.0,0.0
+mo_sin_rcnt_rev_tl_op,por_decidir,float64,70277,3.109,333,,0.0,0.0,8.0,90.0,547.0,33747.0,0.0
+mo_sin_rcnt_tl,por_decidir,float64,70276,3.109,232,,0.0,0.0,6.0,44.0,382.0,34923.0,0.0
+mort_acc,baseline_candidata,float64,50030,2.213,47,,0.0,0.0,1.0,8.0,94.0,929606.0,0.0
+mths_since_recent_bc,por_decidir,float64,73412,3.247,546,,0.0,1.0,14.0,154.0,661.0,13450.0,0.0
+mths_since_recent_bc_dlq,por_decidir,float64,1740967,77.011,177,,0.0,2.0,37.0,84.0,202.0,796.0,0.0
+mths_since_recent_inq,por_decidir,float64,295435,13.068,26,,0.0,0.0,5.0,23.0,25.0,168927.0,0.0
+mths_since_recent_revol_delinq,por_decidir,float64,1520309,67.25,179,,0.0,2.0,33.0,82.0,202.0,1321.0,0.0
+num_accts_ever_120_pd,por_decidir,float64,70276,3.109,44,,0.0,0.0,0.0,6.0,58.0,1687416.0,0.0
+num_actv_bc_tl,por_decidir,float64,70276,3.109,42,,0.0,0.0,3.0,11.0,50.0,50061.0,0.0
+num_actv_rev_tl,baseline_candidata,float64,70276,3.109,57,,0.0,1.0,5.0,17.0,72.0,11439.0,0.0
+num_bc_sats,por_decidir,float64,58590,2.592,60,,0.0,0.0,4.0,15.0,71.0,23661.0,0.0
+num_bc_tl,por_decidir,float64,70276,3.109,76,,0.0,1.0,7.0,23.0,86.0,5701.0,0.0
+num_il_tl,por_decidir,float64,70276,3.109,122,,0.0,0.0,6.0,35.0,159.0,68944.0,0.0
+num_op_rev_tl,por_decidir,float64,70276,3.109,81,,0.0,2.0,7.0,24.0,91.0,1113.0,0.0
+num_rev_accts,por_decidir,float64,70277,3.109,117,,0.0,3.0,12.0,40.0,151.0,1.0,0.0
+num_rev_tl_bal_gt_0,por_decidir,float64,70276,3.109,50,,0.0,1.0,5.0,16.0,65.0,11252.0,0.0
+num_sats,por_decidir,float64,58590,2.592,91,,0.0,3.0,11.0,30.0,101.0,61.0,0.0
+num_tl_120dpd_2m,por_decidir,float64,153657,6.797,7,,0.0,0.0,0.0,0.0,7.0,2105738.0,0.0
+num_tl_30dpd,por_decidir,float64,70276,3.109,5,,0.0,0.0,0.0,0.0,4.0,2184561.0,0.0
+num_tl_90g_dpd_24m,por_decidir,float64,70276,3.109,34,,0.0,0.0,0.0,2.0,58.0,2073060.0,0.0
+num_tl_op_past_12m,por_decidir,float64,70276,3.109,33,,0.0,0.0,2.0,8.0,32.0,415975.0,0.0
+pct_tl_nvr_dlq,baseline_candidata,float64,70431,3.115,690,,0.0,60.0,100.0,100.0,100.0,13.0,0.0
+percent_bc_gt_75,por_decidir,float64,75379,3.334,284,,0.0,0.0,37.5,100.0,100.0,598711.0,0.0
+pub_rec_bankruptcies,baseline_candidata,float64,1365,0.06,12,,0.0,0.0,0.0,1.0,12.0,1987383.0,0.0
+tax_liens,baseline_candidata,float64,105,0.005,42,,0.0,0.0,0.0,1.0,85.0,2195933.0,0.0
+tot_hi_cred_lim,baseline_candidata,float64,70276,3.109,529972,,0.0,8200.0,114298.5,786922.2699999996,9999999.0,70.0,0.0
+total_bal_ex_mort,por_decidir,float64,50030,2.213,212777,,0.0,2028.0,37864.0,244696.88999999966,3408095.0,1584.0,0.0
+total_bc_limit,por_decidir,float64,50030,2.213,20309,,0.0,0.0,16300.0,110100.0,1569000.0,25349.0,0.0
+total_il_high_credit_limit,por_decidir,float64,70276,3.109,194137,,0.0,0.0,32696.0,212334.44999999925,2118996.0,263497.0,0.0
+revol_bal_joint,joint_secundario,float64,2152648,95.222,56875,,0.0,1601.0,26516.5,135777.8299999999,1110019.0,106.0,0.0
+sec_app_fico_range_low,joint_secundario,float64,2152647,95.222,62,,540.0,555.0,670.0,785.0,845.0,0.0,0.0
+sec_app_fico_range_high,joint_secundario,float64,2152647,95.222,62,,544.0,559.0,674.0,789.0,850.0,0.0,0.0
+sec_app_earliest_cr_line,joint_secundario,str,2152647,95.222,663,Aug-2006 (998) | Aug-2005 (894) | Sep-2006 (894),,,,,,,
+sec_app_inq_last_6mths,joint_secundario,float64,2152647,95.222,7,,0.0,0.0,0.0,4.0,6.0,65252.0,0.0
+sec_app_mort_acc,joint_secundario,float64,2152647,95.222,23,,0.0,0.0,1.0,7.0,27.0,42218.0,0.0
+sec_app_open_acc,joint_secundario,float64,2152647,95.222,67,,0.0,1.0,10.0,32.0,82.0,95.0,0.0
+sec_app_revol_util,joint_secundario,float64,2154484,95.303,1216,,0.0,0.0,60.2,100.7,434.3,1182.0,0.0
+sec_app_open_act_il,joint_secundario,float64,2152647,95.222,40,,0.0,0.0,2.0,17.0,43.0,14376.0,0.0
+sec_app_num_rev_accts,joint_secundario,float64,2152647,95.222,86,,0.0,1.0,11.0,39.0,106.0,580.0,0.0
+sec_app_chargeoff_within_12_mths,joint_secundario,float64,2152647,95.222,22,,0.0,0.0,0.0,1.0,21.0,105117.0,0.0
+sec_app_collections_12_mths_ex_med,joint_secundario,float64,2152647,95.222,18,,0.0,0.0,0.0,2.0,23.0,101793.0,0.0
+sec_app_mths_since_last_major_derog,joint_secundario,float64,2224726,98.41,140,,0.0,0.0,36.0,84.0,185.0,399.0,0.0
+hardship_flag,leakage_proibida,str,0,0.0,2,"N (2,259,836) | Y (832)",,,,,,,
+hardship_type,leakage_proibida,str,2249751,99.517,1,"INTEREST ONLY-3 MONTHS DEFERRAL (10,917)",,,,,,,
+hardship_reason,leakage_proibida,str,2249751,99.517,9,"NATURAL_DISASTER (2,965) | EXCESSIVE_OBLIGATIONS (2,155) | UNEMPLOYMENT (1,923)",,,,,,,
+hardship_status,leakage_proibida,str,2249751,99.517,3,"COMPLETED (7,819) | BROKEN (2,266) | ACTIVE (832)",,,,,,,
+deferral_term,leakage_proibida,float64,2249751,99.517,1,,3.0,3.0,3.0,3.0,3.0,0.0,0.0
+hardship_amount,leakage_proibida,float64,2249751,99.517,9162,,0.64,10.4132,119.14,599.9692000000005,943.94,0.0,0.0
+hardship_start_date,leakage_proibida,str,2249751,99.517,27,"Sep-2017 (2,444) | Oct-2017 (1,077) | Oct-2018 (594)",,,,,,,
+hardship_end_date,leakage_proibida,str,2249751,99.517,28,"Dec-2017 (1,756) | Nov-2017 (1,325) | Jan-2018 (749)",,,,,,,
+payment_plan_start_date,leakage_proibida,str,2249751,99.517,27,"Sep-2017 (1,715) | Oct-2017 (1,629) | Nov-2017 (640)",,,,,,,
+hardship_length,leakage_proibida,float64,2249751,99.517,1,,3.0,3.0,3.0,3.0,3.0,0.0,0.0
+hardship_dpd,leakage_proibida,float64,2249751,99.517,34,,0.0,0.0,15.0,29.0,37.0,2402.0,0.0
+hardship_loan_status,leakage_proibida,str,2249751,99.517,5,"Late (16-30 days) (4,770) | In Grace Period (2,912) | Current (2,769)",,,,,,,
+orig_projected_additional_accrued_interest,leakage_proibida,float64,2252017,99.617,7487,,1.92,30.09,352.77,1731.21,2680.89,0.0,0.0
+hardship_payoff_balance_amount,leakage_proibida,float64,2249751,99.517,10893,,55.73,1015.0487999999999,10028.39,32746.2344,40306.41,0.0,0.0
+hardship_last_payment_amount,leakage_proibida,float64,2249751,99.517,9045,,0.01,0.06,133.16,877.0020000000003,1407.86,0.0,0.0
+disbursement_method,depende_da_tarefa,str,0,0.0,2,"Cash (2,182,546) | DirectPay (78,122)",,,,,,,
+debt_settlement_flag,leakage_proibida,str,0,0.0,2,"N (2,226,422) | Y (34,246)",,,,,,,
+debt_settlement_flag_date,leakage_proibida,str,2226422,98.485,83,"Feb-2019 (2,606) | Mar-2019 (2,528) | Jan-2019 (2,524)",,,,,,,
+settlement_status,leakage_proibida,str,2226422,98.485,3,"ACTIVE (14,704) | COMPLETE (14,505) | BROKEN (5,037)",,,,,,,
+settlement_date,leakage_proibida,str,2226422,98.485,90,"Jan-2019 (1,710) | Oct-2018 (1,526) | Feb-2019 (1,424)",,,,,,,
+settlement_amount,leakage_proibida,float64,2226422,98.485,21941,,44.21,382.0,4146.110000000001,16691.300000000017,33601.0,0.0,0.0
+settlement_percentage,leakage_proibida,float64,2226422,98.485,2070,,0.2,30.02,45.0,65.07100000000005,521.35,0.0,0.0
+settlement_term,leakage_proibida,float64,2226422,98.485,40,,0.0,0.0,14.0,24.0,181.0,2727.0,0.0

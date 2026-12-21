@@ -1,0 +1,17 @@
+coluna (% omissos por tipo de pedido),Individual,Joint App
+annual_inc_joint,100.0,0.0
+dti_joint,100.0,0.0
+verification_status_joint,100.0,4.13
+revol_bal_joint,100.0,10.51
+sec_app_fico_range_low,100.0,10.51
+sec_app_fico_range_high,100.0,10.51
+sec_app_earliest_cr_line,100.0,10.51
+sec_app_inq_last_6mths,100.0,10.51
+sec_app_mort_acc,100.0,10.51
+sec_app_open_acc,100.0,10.51
+sec_app_revol_util,100.0,12.03
+sec_app_open_act_il,100.0,10.51
+sec_app_num_rev_accts,100.0,10.51
+sec_app_chargeoff_within_12_mths,100.0,10.51
+sec_app_collections_12_mths_ex_med,100.0,10.51
+sec_app_mths_since_last_major_derog,100.0,70.22

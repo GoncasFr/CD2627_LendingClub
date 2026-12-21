@@ -1,0 +1,103 @@
+==============================================================================
+FICHEIRO ACCEPTED
+==============================================================================
+Linhas válidas: 2,260,668 | Colunas originais: 151
+Período de emissão: 2007-06 a 2018-12
+
+Colunas por grupo do enunciado:
+  - por_decidir: 45
+  - leakage_proibida: 37
+  - baseline_candidata: 27
+  - joint_secundario: 16
+  - depende_da_tarefa: 15
+  - administrativa: 6
+  - historial_bureau_previo: 4
+  - alvo: 1
+
+Colunas 'por_decidir' (precisam de decisão nossa):
+  mths_since_last_delinq, mths_since_last_record, mths_since_last_major_derog, open_acc_6m, open_act_il, open_il_12m, open_il_24m, mths_since_rcnt_il, total_bal_il, il_util, open_rv_12m, open_rv_24m, max_bal_bc, all_util, total_rev_hi_lim, inq_fi, total_cu_tl, inq_last_12m, acc_open_past_24mths, avg_cur_bal, delinq_amnt, mo_sin_old_il_acct, mo_sin_rcnt_rev_tl_op, mo_sin_rcnt_tl, mths_since_recent_bc, mths_since_recent_bc_dlq, mths_since_recent_inq, mths_since_recent_revol_delinq, num_accts_ever_120_pd, num_actv_bc_tl, num_bc_sats, num_bc_tl, num_il_tl, num_op_rev_tl, num_rev_accts, num_rev_tl_bal_gt_0, num_sats, num_tl_120dpd_2m, num_tl_30dpd, num_tl_90g_dpd_24m, num_tl_op_past_12m, percent_bc_gt_75, total_bal_ex_mort, total_bc_limit, total_il_high_credit_limit
+
+Valores de loan_status (todos):
+  - Fully Paid: 1,076,751
+  - Current: 878,317
+  - Charged Off: 268,559
+  - Late (31-120 days): 21,467
+  - In Grace Period: 8,436
+  - Late (16-30 days): 4,349
+  - Does not meet the credit policy. Status:Fully Paid: 1,988
+  - Does not meet the credit policy. Status:Charged Off: 761
+  - Default: 40
+
+Indicadores da data de extração (snapshot):
+  - issue_d_max: 2018-12
+  - issue_d_moda_em_Current: 2018-10
+  - last_pymnt_d_max: 2019-03
+  - last_pymnt_d_moda_em_Current: 2019-03
+  - next_pymnt_d_max: 2019-05
+  - next_pymnt_d_moda_em_Current: 2019-04
+  - last_credit_pull_d_max: 2019-04
+  - last_credit_pull_d_moda_em_Current: 2019-03
+
+Maturação calculada face a 2018-12 (ver accepted_maturity_by_vintage.csv)
+
+Duplicados e identificadores:
+  - linhas_lixo_removidas: 33
+  - ids_duplicados: 0
+  - linhas_totalmente_duplicadas: 0
+  - pct_member_id_omisso: 100.0
+
+Tipos de pedido (application_type):
+  - Individual: 2,139,958
+  - Joint App: 120,710
+
+==============================================================================
+FICHEIRO REJECTED
+==============================================================================
+Linhas: 27,648,741
+Período: 2007-05-26 a 2018-12-31
+
+Omissos por coluna:
+  - Amount Requested: 0 (0.0%)
+  - Application Date: 0 (0.0%)
+  - Loan Title: 1,305 (0.005%)
+  - Risk_Score: 18,497,630 (66.902%)
+  - Debt-To-Income Ratio: 0 (0.0%)
+  - Zip Code: 293 (0.001%)
+  - State: 22 (0.0%)
+  - Employment Length: 951,355 (3.441%)
+  - Policy Code: 918 (0.003%)
+
+Risk_Score = 0 (tratar como omisso): 86,754
+Risk_Score > 0: 9,064,357
+DTI não convertível: 0
+DTI > 100%: 807,971 | > 1000%: 169,118 | negativo: 1,203,063
+Amount Requested = 0: 1,288
+
+Quantis aproximados (amostra de 276,487 linhas, 1%):
+       amount   risk    dti
+0.01   1000.0  496.0   -1.0
+0.25   4750.0  593.0   7.96
+0.50  10000.0  637.0  19.92
+0.75  20000.0  675.0  36.58
+0.99  40000.0  799.0  447.2
+
+Policy Code:
+  - 0.0: 27,559,694
+  - 2.0: 88,129
+  - nan: 918
+
+Employment Length:
+  - < 1 year: 22,994,315
+  - 5 years: 2,279,466
+  - nan: 951,355
+  - 10+ years: 416,384
+  - 1 year: 267,840
+  - 2 years: 199,204
+  - 3 years: 177,344
+  - 4 years: 121,623
+  - 6 years: 71,625
+  - 8 years: 65,965
+  - 7 years: 55,666
+  - 9 years: 47,954
+
+Tempo total: 115s
