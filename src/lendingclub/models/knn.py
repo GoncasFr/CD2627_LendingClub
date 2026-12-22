@@ -28,6 +28,15 @@ Estimadores (interface scikit-learn, podem entrar num Pipeline):
 
   KNNRegressor    previsão = média (ou média ponderada por 1/distância)
   KNNClassifier   probabilidades = voto (ou voto ponderado) por classe
+
+Conjunto de referência: o kNN não "aprende" — guarda os pontos de treino e
+compara cada consulta com todos eles. Com 1,7 milhões de pontos isso é
+lento, por isso `max_reference` guarda só uma amostra aleatória (fixa pela
+semente) de, por exemplo, 200 mil pontos.
+
+Pesos de classe (só no classificador): com class_weight="balanced" o voto
+de cada vizinho é multiplicado por n / (n_classes × n_c). Sem isto, a
+classe At risk (~1% do treino) quase nunca ganharia uma votação.
 """
 
 from __future__ import annotations
@@ -180,15 +189,28 @@ class KDTree:
 class _KNNBase(BaseEstimator):
     def __init__(self, n_neighbors: int = 15, weights: str = "uniform",
                  algorithm: str = "brute", block_size: int = 256,
-                 leaf_size: int = 40):
+                 leaf_size: int = 40, max_reference=None,
+                 random_state: int = 42):
         self.n_neighbors = n_neighbors
         self.weights = weights
         self.algorithm = algorithm
         self.block_size = block_size
         self.leaf_size = leaf_size
+        self.max_reference = max_reference
+        self.random_state = random_state
+
+    def _reference(self, X, y):
+        """Amostra de referência (todas as linhas se max_reference=None)."""
+        X = np.asarray(X, dtype=np.float64)
+        y = np.asarray(y)
+        if self.max_reference is not None and len(X) > self.max_reference:
+            rng = np.random.default_rng(self.random_state)
+            keep = np.sort(rng.choice(len(X), self.max_reference,
+                                      replace=False))
+            X, y = X[keep], y[keep]
+        return X, y
 
     def _fit_index(self, X):
-        X = np.asarray(X, dtype=np.float64)
         if self.weights not in ("uniform", "distance"):
             raise ValueError("weights deve ser 'uniform' ou 'distance'")
         if self.algorithm == "brute":
@@ -217,8 +239,9 @@ class KNNRegressor(RegressorMixin, _KNNBase):
     """kNN para regressão: média (ponderada) dos alvos dos k vizinhos."""
 
     def fit(self, X, y):
+        X, y = self._reference(X, y)
         self._fit_index(X)
-        self.y_ = np.asarray(y, dtype=np.float64)
+        self.y_ = y.astype(np.float64)
         return self
 
     def predict(self, X):
@@ -229,10 +252,25 @@ class KNNRegressor(RegressorMixin, _KNNBase):
 class KNNClassifier(ClassifierMixin, _KNNBase):
     """kNN para classificação: voto (ponderado) dos k vizinhos."""
 
+    def __init__(self, n_neighbors: int = 15, weights: str = "uniform",
+                 algorithm: str = "brute", block_size: int = 256,
+                 leaf_size: int = 40, max_reference=None,
+                 random_state: int = 42, class_weight=None):
+        super().__init__(n_neighbors, weights, algorithm, block_size,
+                         leaf_size, max_reference, random_state)
+        self.class_weight = class_weight
+
     def fit(self, X, y):
+        X, y = self._reference(X, y)
         self._fit_index(X)
-        y = np.asarray(y)
         self.classes_, self.y_codes_ = np.unique(y, return_inverse=True)
+        counts = np.bincount(self.y_codes_, minlength=len(self.classes_))
+        if self.class_weight is None:
+            self.class_weights_ = np.ones(len(self.classes_))
+        elif self.class_weight == "balanced":
+            self.class_weights_ = len(y) / (len(self.classes_) * counts)
+        else:
+            raise ValueError("class_weight deve ser None ou 'balanced'")
         return self
 
     def predict_proba(self, X):
@@ -240,7 +278,8 @@ class KNNClassifier(ClassifierMixin, _KNNBase):
         codes = self.y_codes_[idx]
         proba = np.zeros((len(codes), len(self.classes_)))
         for c in range(len(self.classes_)):
-            proba[:, c] = (w * (codes == c)).sum(axis=1)
+            proba[:, c] = (w * (codes == c)).sum(axis=1) \
+                * self.class_weights_[c]
         return proba / proba.sum(axis=1, keepdims=True)
 
     def predict(self, X):

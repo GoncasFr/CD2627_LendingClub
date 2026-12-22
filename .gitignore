@@ -32,3 +32,8 @@ datasets/processed/
 
 # Cópias automáticas do Jupyter
 .ipynb_checkpoints/
+
+# Modelos treinados e previsões (grandes; recriados por run_models.py)
+outputs/models/**/*.joblib
+outputs/models/**/*.parquet
+outputs/models/registo_*.txt

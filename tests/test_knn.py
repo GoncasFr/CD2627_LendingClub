@@ -76,3 +76,23 @@ def test_funciona_num_pipeline_scikit_learn():
     y = (X[:, 0] > 0).astype(int)
     pipe = make_pipeline(PCA(4), KNNClassifier(5)).fit(X, y)
     assert pipe.predict_proba(X[:5]).shape == (5, 2)
+
+
+def test_conjunto_de_referencia_limitado():
+    rng = np.random.default_rng(3)
+    X, y = rng.normal(size=(1000, 3)), rng.normal(size=1000)
+    m = KNNRegressor(5, max_reference=200).fit(X, y)
+    assert len(m.y_) == 200
+    m2 = KNNRegressor(5, max_reference=200).fit(X, y)    # mesma semente
+    np.testing.assert_array_equal(m.y_, m2.y_)
+
+
+def test_pesos_de_classe_ajudam_a_classe_rara():
+    rng = np.random.default_rng(4)
+    X = rng.normal(size=(2000, 2))
+    y = (X[:, 0] > 1.6).astype(int)                      # ~5% de 1
+    plain = KNNClassifier(31).fit(X, y)
+    bal = KNNClassifier(31, class_weight="balanced").fit(X, y)
+    Q = X[y == 1]
+    assert (bal.predict(Q) == 1).mean() > (plain.predict(Q) == 1).mean()
+    np.testing.assert_allclose(bal.predict_proba(Q).sum(1), 1)

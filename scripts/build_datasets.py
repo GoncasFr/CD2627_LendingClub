@@ -23,7 +23,9 @@ outputs/tables/ (pequenas: vão para o Git e para o relatório)
     replacements.csv            sentinelas substituídos por omisso
     split_summary.csv           tamanho, período e alvo de cada partição
     cv_folds.csv                folds da validação cruzada temporal
-    states_aggregates.csv       base do clustering de estados
+
+(Os agregados por estado do clustering são calculados só com dados de
+treino, 2013–2016, em run_eda.py e run_clustering.py.)
 """
 
 from __future__ import annotations
@@ -126,7 +128,7 @@ def main() -> None:
         print(f"-> Coorte '{name}': treino {len(train):,} | teste "
               f"{len(test):,} | {len(folds)} folds de validação")
 
-    # 5. Ficheiro rejected e agregados por estado ----------------------
+    # 5. Ficheiro rejected (amostra de 1%) ----------------------
     if not args.skip_rejected:
         rej_log = ExclusionLog("rejected")
         rloader = RejectedLoader(paths.rejected_csv, cleaner)
@@ -139,21 +141,6 @@ def main() -> None:
             paths.processed_dir / "rejected_amostra.parquet", index=False)
         logs.append(rej_log.to_frame())
 
-        reg = cohorts["regressao"].data
-        acc = reg.groupby("addr_state").agg(
-            n_aceites=("id", "size"),
-            montante_medio_aceites=("loan_amnt", "mean"),
-            fico_medio_aceites=("fico_range_low", "mean"),
-            dti_medio_aceites=("dti", "mean"))
-        clf = cohorts["classificacao"].data
-        acc["taxa_default_pct"] = (
-            clf.groupby("addr_state")["target_class"]
-            .apply(lambda s: 100 * (s == 2).mean()))
-        states = acc.join(summary.by_state, how="outer")
-        states["taxa_aprovacao_pct"] = 100 * states["n_aceites"] / (
-            states["n_aceites"] + states["n_rejeitados"])
-        states.round(3).to_csv(paths.tables_dir / "states_aggregates.csv")
-        print(f"-> Agregados de {len(states)} estados gravados")
 
     # 6. Tabelas de auditoria -------------------------------------------
     pd.concat(logs, ignore_index=True).to_csv(

@@ -235,39 +235,85 @@ class ResultsLog:
         return set(df.loc[df["status"] == "ok", "key"])
 
 
-def evaluate_cv(make_estimator: Callable[[], object], X: pd.DataFrame,
-                y: pd.Series, cv: PeriodExpandingCV, task: str,
-                labels: Optional[Sequence[int]] = None,
+class FoldCache:
+    """Folds temporais já pré-processados, reutilizados por todos os modelos.
+
+    Para cada fold, o pré-processamento (imputação, cortes, escalas, ...) é
+    aprendido SÓ no treino desse fold e aplicado à validação — exatamente
+    como num Pipeline, sem fuga de informação. A diferença é que é feito
+    uma única vez, em vez de uma vez por modelo e por configuração.
+    Os valores ficam em float32 para poupar memória.
+
+    make_preprocessor: função sem argumentos que devolve um transformador
+    novo (None = usar as colunas tal como estão).
+    """
+
+    def __init__(self, X: pd.DataFrame, y, cv: PeriodExpandingCV,
+                 make_preprocessor: Optional[Callable[[], object]] = None,
+                 verbose: bool = False):
+        X = X.reset_index(drop=True)
+        y = pd.Series(y).reset_index(drop=True)
+        self.n_rows = len(X)
+        self.folds: Dict[int, tuple] = {}
+        for k, (tr, va) in enumerate(cv.split(X), 1):
+            t0 = time.perf_counter()
+            if make_preprocessor is None:
+                Xtr, Xva = X.iloc[tr], X.iloc[va]
+            else:
+                pre = make_preprocessor()
+                Xtr = pre.fit_transform(X.iloc[tr])
+                Xva = pre.transform(X.iloc[va])
+            self.folds[k] = (_as_float32(Xtr), y.iloc[tr].to_numpy(),
+                             _as_float32(Xva), y.iloc[va].to_numpy())
+            if verbose:
+                print(f"  fold {k}: treino {len(tr):,} | validação "
+                      f"{len(va):,} ({time.perf_counter() - t0:.0f}s)",
+                      flush=True)
+
+    @property
+    def fold_ids(self) -> List[int]:
+        return sorted(self.folds)
+
+    def last(self, n: int) -> List[int]:
+        """Os n folds mais recentes."""
+        return self.fold_ids[-n:]
+
+
+def _as_float32(X) -> pd.DataFrame:
+    if isinstance(X, pd.DataFrame):
+        return X.astype(np.float32)
+    return pd.DataFrame(np.asarray(X, dtype=np.float32))
+
+
+def evaluate_cv(make_estimator: Callable[[], object], cache: FoldCache,
+                task: str, labels: Optional[Sequence[int]] = None,
                 folds: Optional[Iterable[int]] = None) -> List[Dict]:
-    """Avalia um modelo em cada fold temporal; devolve uma lista de dicts.
+    """Avalia um modelo em cada fold da cache; devolve uma lista de dicts.
 
     folds: números dos folds a usar (1 = o mais antigo). Por defeito todos;
-    os modelos caros (MLP, kNN) usam só os mais recentes.
+    os modelos caros (floresta, kNN, MLP) usam só os mais recentes.
     """
-    y = pd.Series(y).reset_index(drop=True)
-    X = X.reset_index(drop=True)
-    wanted = None if folds is None else set(folds)
+    use = cache.fold_ids if folds is None else list(folds)
     rows = []
-    for k, (tr, va) in enumerate(cv.split(X), 1):
-        if wanted is not None and k not in wanted:
-            continue
+    for k in use:
+        Xtr, ytr, Xva, yva = cache.folds[k]
         model = make_estimator()
         t0 = time.perf_counter()
-        model.fit(X.iloc[tr], y.iloc[tr])
+        model.fit(Xtr, ytr)
         t1 = time.perf_counter()
         if task == "regression":
-            out = model.predict(X.iloc[va])
+            out = model.predict(Xva)
         else:
-            out = _aligned_proba(model, X.iloc[va], labels)
+            out = aligned_proba(model, Xva, labels)
         t2 = time.perf_counter()
-        m = task_metrics(task, y.iloc[va], out, labels)
+        m = task_metrics(task, yva, out, labels)
         m.update({"fold": k, "fit_s": t1 - t0, "predict_s": t2 - t1,
-                  "n_train": len(tr), "n_val": len(va)})
+                  "n_train": len(ytr), "n_val": len(yva)})
         rows.append(m)
     return rows
 
 
-def _aligned_proba(model, X, labels) -> np.ndarray:
+def aligned_proba(model, X, labels) -> np.ndarray:
     """predict_proba com as colunas pela ordem de `labels` (0 se faltar)."""
     proba = model.predict_proba(X)
     classes = list(getattr(model, "classes_", labels))
@@ -279,9 +325,8 @@ def _aligned_proba(model, X, labels) -> np.ndarray:
 
 
 def random_search(model_name: str, make_estimator: Callable[[dict], object],
-                  space: Dict[str, object], n_iter: int, X: pd.DataFrame,
-                  y: pd.Series, cv: PeriodExpandingCV, task: str,
-                  log: ResultsLog, labels: Optional[Sequence[int]] = None,
+                  space: Dict[str, object], n_iter: int, cache: FoldCache,
+                  task: str, log: ResultsLog, labels: Optional[Sequence[int]] = None,
                   folds: Optional[Iterable[int]] = None,
                   random_state: int = RANDOM_STATE,
                   verbose: bool = True) -> pd.DataFrame:
@@ -299,10 +344,10 @@ def random_search(model_name: str, make_estimator: Callable[[dict], object],
             continue
         row = {"model": model_name, "task": task, "key": key,
                "params": json.dumps(params, sort_keys=True, default=str),
-               "n_rows": len(X)}
+               "n_rows": cache.n_rows}
         t0 = time.perf_counter()
         try:
-            fold_rows = evaluate_cv(lambda: make_estimator(params), X, y, cv,
+            fold_rows = evaluate_cv(lambda: make_estimator(params), cache,
                                     task, labels, folds)
             folds_df = pd.DataFrame(fold_rows)
             means = folds_df.drop(columns=["fold"]).mean()

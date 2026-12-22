@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "lendingclub"
-version = "0.2.0"
+version = "0.3.0"
 description = "Projeto de Ciência de Dados (UMa 2026/27): risco de crédito e taxa de juro na LendingClub"
 requires-python = ">=3.10"
 dependencies = [

@@ -35,7 +35,13 @@ Fases 1 a 3 (Discovery, preparação de dados e planeamento de modelos); a
 │   │   ├── eda.py            figuras da análise exploratória
 │   │   ├── hypothesis.py     testes de hipóteses (effect size, bootstrap, Holm)
 │   │   ├── dimred.py         PCA e UMAP
-│   │   └── analysis.py       funções partilhadas por scripts e notebook
+│   │   ├── analysis.py       funções partilhadas por scripts e notebook
+│   │   ├── evaluation.py     métricas, validação temporal, pesquisa, bootstrap
+│   │   ├── clustering.py     segmentos de mutuários e grupos de estados
+│   │   └── models/
+│   │       ├── knn.py        kNN de raiz em NumPy (árvore k-d e pesquisa por blocos)
+│   │       ├── torch_mlp.py  rede neuronal (MLP) em PyTorch
+│   │       └── registry.py   modelos e espaços de hiperparâmetros
 │   └── profiling.py          auditoria dos ficheiros brutos
 ├── scripts/                  passos pesados, corridos uma vez
 ├── notebooks/
@@ -43,8 +49,9 @@ Fases 1 a 3 (Discovery, preparação de dados e planeamento de modelos); a
 ├── tests/                    testes automáticos (pytest)
 ├── outputs/
 │   ├── profiling/            tabelas da auditoria
-│   ├── figures/eda/          figuras (PNG para o notebook, PDF para o LaTeX)
-│   └── tables/               tabelas de evidência (elegibilidade, exclusões, ...)
+│   ├── figures/              figuras (PNG para o notebook, PDF para o LaTeX)
+│   ├── tables/               tabelas de evidência (elegibilidade, exclusões, ...)
+│   └── models/               resultados da Parte 2 (modelos .joblib não versionados)
 ├── r_scripts/                trabalho em R da entrega intercalar
 ├── reports/                  relatório em LaTeX
 └── datasets/                 dados (NÃO versionados: ver secção 3)
@@ -73,6 +80,19 @@ pip install -e ".[dev]"
 O `pip install -e` instala o pacote `lendingclub` em modo editável e todas as
 dependências declaradas no `pyproject.toml`.
 
+**PyTorch (rede neuronal da Parte 2)** é instalado à parte, porque a versão
+depende da placa gráfica. Para GPUs NVIDIA recentes (por exemplo RTX 50,
+que exigem CUDA 12.8 ou superior):
+
+```bash
+pip install torch --index-url https://download.pytorch.org/whl/cu128
+python -c "import torch; print(torch.__version__, torch.cuda.is_available())"
+```
+
+Sem GPU: `pip install torch --index-url https://download.pytorch.org/whl/cpu`
+(funciona igual, mais devagar). Sem PyTorch, o resto do projeto funciona e a
+rede neuronal é saltada.
+
 ## 5. Execução (por esta ordem)
 
 | # | Comando | O que faz | Tempo aprox. |
@@ -83,6 +103,13 @@ dependências declaradas no `pyproject.toml`.
 | 4 | `python scripts/run_eda.py` | Figuras A1–F3 e testes de hipóteses H1–H6 | 2–5 min |
 | 5 | `python scripts/run_dimred.py` | PCA e UMAP (G1, G2) | 1 min |
 | 6 | `jupyter lab notebooks/01_preparacao_eda.ipynb` | Notebook da Parte 1 (explica e reproduz tudo) | 3–5 min |
+| 7 | `python scripts/run_models.py --piloto` | Mede tempos e estima a duração da corrida real | 15–40 min |
+| 8 | `python scripts/run_models.py` | Afinação (validação temporal) e avaliação final no teste | várias horas |
+| 9 | `python scripts/run_clustering.py` | Clustering de mutuários e de estados | 10–20 min |
+
+O passo 8 pode ser interrompido e retomado: volta a correr o mesmo comando e
+continua onde parou (cada configuração e cada modelo final ficam gravados
+assim que terminam).
 
 Testes automáticos: `pytest` (a partir da raiz do projeto).
 

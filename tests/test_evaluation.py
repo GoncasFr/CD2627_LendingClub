@@ -6,7 +6,7 @@ import pytest
 from sklearn.dummy import DummyClassifier, DummyRegressor
 from sklearn.linear_model import LinearRegression
 
-from lendingclub.evaluation import (ParamSampler, ResultsLog, best_params,
+from lendingclub.evaluation import (FoldCache, ParamSampler, ResultsLog, best_params,
                                     bootstrap_ci, classification_metrics,
                                     confusion_table, evaluate_cv,
                                     paired_bootstrap_diff, random_search,
@@ -68,21 +68,22 @@ def test_sampler_reprodutivel_e_sem_repeticoes():
 
 def test_cv_e_pesquisa_com_retoma(frame, tmp_path):
     cv = PeriodExpandingCV(frame["issue_d"], "half", 4)
-    rows = evaluate_cv(LinearRegression, frame[["x"]], frame["y_reg"], cv,
-                       "regression", folds=[3, 4])
+    cache = FoldCache(frame[["x"]], frame["y_reg"], cv)
+    assert cache.last(2) == [3, 4]
+    rows = evaluate_cv(LinearRegression, cache, "regression", folds=[3, 4])
     assert [r["fold"] for r in rows] == [3, 4]
     assert all(r["r2"] > 0.9 for r in rows)
 
     log = ResultsLog(tmp_path / "log.csv")
     space = {"strategy": ["mean", "median", "quantile"]}
     make = lambda p: DummyRegressor(**p, quantile=0.5)
-    random_search("dummy", make, space, 3, frame[["x"]], frame["y_reg"], cv,
-                  "regression", log, verbose=False)
+    random_search("dummy", make, space, 3, cache, "regression", log,
+                  verbose=False)
     first = log.load()
     assert len(first) == 3 and (first["status"] == "ok").all()
     # retoma: correr outra vez não duplica nada
-    random_search("dummy", make, space, 3, frame[["x"]], frame["y_reg"], cv,
-                  "regression", log, verbose=False)
+    random_search("dummy", make, space, 3, cache, "regression", log,
+                  verbose=False)
     assert len(log.load()) == 3
     assert best_params(log.load(), "dummy", "regression")["strategy"] in \
         {"mean", "median", "quantile"}
@@ -92,9 +93,9 @@ def test_erro_numa_configuracao_nao_para_a_pesquisa(frame, tmp_path):
     cv = PeriodExpandingCV(frame["issue_d"], "half", 4)
     log = ResultsLog(tmp_path / "log.csv")
     space = {"strategy": ["most_frequent", "nao_existe"]}
-    random_search("dummy", lambda p: DummyClassifier(**p), space, 2,
-                  frame[["x"]], frame["y_clf"], cv, "classification", log,
-                  labels=[0, 1, 2], verbose=False)
+    cache = FoldCache(frame[["x"]], frame["y_clf"], cv)
+    random_search("dummy", lambda p: DummyClassifier(**p), space, 2, cache,
+                  "classification", log, labels=[0, 1, 2], verbose=False)
     st = log.load().set_index("params")["status"]
     assert set(st) == {"ok", "erro"}
 
@@ -107,3 +108,12 @@ def test_bootstrap(frame):
     d = paired_bootstrap_diff("regression", y, y + 0.1, y + 1.0, "mae",
                               n_boot=50)
     assert d["ic_sup"] < 0          # A tem claramente menos erro do que B
+
+
+def test_cache_aprende_o_preprocessamento_so_no_treino(frame):
+    from sklearn.preprocessing import StandardScaler
+    cv = PeriodExpandingCV(frame["issue_d"], "half", 4)
+    cache = FoldCache(frame[["x"]], frame["y_reg"], cv, StandardScaler)
+    Xtr, _, Xva, _ = cache.folds[1]
+    assert abs(float(Xtr.mean().iloc[0])) < 1e-5       # centrado no treino
+    assert Xtr.dtypes.iloc[0] == np.float32
