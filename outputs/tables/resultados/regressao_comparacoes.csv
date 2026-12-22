@@ -1,0 +1,7 @@
+modelo,referencia,metrica,valor_modelo,valor_referencia,diferenca,ic_inf,ic_sup,p_bootstrap,melhor_que_referencia,p_holm,significativo_5pct
+dummy,hgb,rmse,5.15021,3.83266,1.31755,1.30919,1.3255,0.0,False,0.0,True
+ridge,hgb,rmse,3.93032,3.83266,0.09765,0.09453,0.10119,0.0,False,0.0,True
+arvore,hgb,rmse,4.07966,3.83266,0.24699,0.24266,0.25147,0.0,False,0.0,True
+floresta,hgb,rmse,3.91009,3.83266,0.07743,0.07467,0.08005,0.0,False,0.0,True
+knn,hgb,rmse,4.35519,3.83266,0.52253,0.51614,0.5287,0.0,False,0.0,True
+mlp,hgb,rmse,3.98957,3.83266,0.15691,0.15413,0.16,0.0,False,0.0,True

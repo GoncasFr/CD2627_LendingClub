@@ -1,0 +1,8 @@
+modelo,rmse_vc_folds_proprios,folds_proprios,rmse_vc_folds_comuns,folds_comuns,params,escolhido_pela_vc
+dummy,4.869187108553561,"1,2,3,4,5,6",5.1909,"5,6","{""strategy"": ""median""}",False
+ridge,3.507309333454968,"1,2,3,4,5,6",3.872025,"5,6","{""alpha"": 714.0590204667278}",False
+arvore,3.743153937150519,"1,2,3,4,5,6",4.0489049999999995,"5,6","{""max_depth"": 15, ""min_samples_leaf"": 100}",False
+floresta,3.8487956287105622,"5,6",3.8487999999999998,"5,6","{""max_depth"": 20, ""max_features"": 0.5, ""max_samples"": 0.3, ""min_samples_leaf"": 5, ""n_estimators"": 100}",False
+hgb,3.3486300942203133,"1,2,3,4,5,6",3.75428,"5,6","{""l2_regularization"": 7.413766946115141, ""learning_rate"": 0.028531163841435895, ""max_iter"": 800, ""max_leaf_nodes"": 63, ""min_samples_leaf"": 200}",True
+knn,4.358446461914985,"5,6",4.358445,"5,6","{""n_components"": 30, ""n_neighbors"": 51, ""weights"": ""distance""}",False
+mlp,3.832156101320747,"5,6",3.832155,"5,6","{""batch_size"": 1024, ""dropout"": 0.3, ""hidden"": [512, 256, 128], ""lr"": 0.00040293490202588647, ""weight_decay"": 7.957412573105527e-05}",False

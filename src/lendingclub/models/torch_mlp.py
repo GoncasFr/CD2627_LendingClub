@@ -166,7 +166,7 @@ class _TorchMLPBase(BaseEstimator):
     def _forward(self, X) -> np.ndarray:
         dev = next(self.net_.parameters()).device
         self.net_.eval()
-        X = torch.from_numpy(np.asarray(X, dtype=np.float32))
+        X = torch.from_numpy(np.array(X, dtype=np.float32))  # cópia gravável
         outs = [self.net_(X[s:s + 8192].to(dev)).float().cpu()
                 for s in range(0, len(X), 8192)]
         return torch.cat(outs).numpy()

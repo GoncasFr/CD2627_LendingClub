@@ -1,0 +1,7 @@
+modelo,referencia,metrica,valor_modelo,valor_referencia,diferenca,ic_inf,ic_sup,p_bootstrap,melhor_que_referencia,p_holm,significativo_5pct
+dummy,hgb,f1_macro,0.32067,0.37142,-0.05075,-0.05352,-0.04808,0.0,False,0.0,True
+logistica,hgb,f1_macro,0.39066,0.37142,0.01924,0.01712,0.02124,0.0,True,0.0,True
+arvore,hgb,f1_macro,0.34146,0.37142,-0.02996,-0.03217,-0.02765,0.0,False,0.0,True
+floresta,hgb,f1_macro,0.39788,0.37142,0.02645,0.02397,0.02889,0.0,True,0.0,True
+knn,hgb,f1_macro,0.38838,0.37142,0.01696,0.01461,0.0196,0.0,True,0.0,True
+mlp,hgb,f1_macro,0.41649,0.37142,0.04507,0.04325,0.04698,0.0,True,0.0,True
