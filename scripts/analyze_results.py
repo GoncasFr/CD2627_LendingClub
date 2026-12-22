@@ -174,7 +174,7 @@ def main() -> None:
 
         h = out_dir / "mlp_historia.csv"
         if h.exists():
-            hist[f"MLP — {tarefa}"] = pd.read_csv(h)
+            hist[f"MLP — {R.TASK_TITLE[tarefa]}"] = pd.read_csv(h)
         plt.close("all")
 
     saver.save(R.fig_comparison(summaries, chosen), "R1_comparacao")

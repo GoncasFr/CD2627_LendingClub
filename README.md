@@ -47,7 +47,8 @@ Fases 1 a 3 (Discovery, preparação de dados e planeamento de modelos); a
 │   └── profiling.py          auditoria dos ficheiros brutos
 ├── scripts/                  passos pesados, corridos uma vez
 ├── notebooks/
-│   └── 01_preparacao_eda.ipynb   Parte 1: preparação, EDA, hipóteses, features
+│   ├── 01_preparacao_eda.ipynb   Parte 1: preparação, EDA, hipóteses, features
+│   └── 02_modelacao.ipynb        Parte 2: modelos, avaliação, clustering, análises complementares
 ├── tests/                    testes automáticos (pytest)
 ├── outputs/
 │   ├── profiling/            tabelas da auditoria
@@ -110,6 +111,7 @@ rede neuronal é saltada.
 | 9 | `python scripts/analyze_results.py` | Comparação dos modelos, bom vs. mau, erros por grau, importância | 10–20 min |
 | 10 | `python scripts/run_clustering.py --k-mutuarios 2 --k-estados 3` | Clustering de mutuários e de estados (ver D13) | 10–20 min |
 | 11 | `python scripts/run_complementary.py` | Coorte madura, mudança de proporções, equidade | < 15 min |
+| 12 | `jupyter lab notebooks/02_modelacao.ipynb` | Notebook da Parte 2 (lê os resultados gravados; não treina) | < 1 min |
 
 O passo 8 pode ser interrompido e retomado: volta a correr o mesmo comando e
 continua onde parou (cada configuração e cada modelo final ficam gravados
