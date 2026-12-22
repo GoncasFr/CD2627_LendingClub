@@ -104,8 +104,11 @@ class BorrowerClustering:
         Z = X[BORROWER_FEATURES].to_numpy(dtype=np.float64)
         return BorrowerResult(sample.reset_index(drop=True), Z)
 
-    def select_k(self, res: BorrowerResult) -> pd.DataFrame:
-        """Critérios para cada k: K-Means e GMM (completa e diagonal)."""
+    def select_k(self, res: BorrowerResult, gmm: bool = True) -> pd.DataFrame:
+        """Critérios para cada k: K-Means e GMM (completa e diagonal).
+
+        gmm=False: só K-Means (as GMM em milhões de linhas são muito lentas).
+        """
         rows = []
         for k in self.k_range:
             km = KMeans(k, n_init=self.n_init, random_state=self.random_state)
@@ -116,7 +119,7 @@ class BorrowerClustering:
                 "calinski_harabasz": calinski_harabasz_score(res.Z, lab),
                 "davies_bouldin": davies_bouldin_score(res.Z, lab),
                 "menor_grupo_pct": 100 * np.bincount(lab).min() / len(lab)})
-            for cov in ("full", "diag"):
+            for cov in (("full", "diag") if gmm else ()):
                 gm = GaussianMixture(k, covariance_type=cov, n_init=2,
                                      random_state=self.random_state)
                 gm.fit(res.Z)

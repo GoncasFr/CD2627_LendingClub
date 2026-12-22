@@ -40,6 +40,7 @@ Fases 1 a 3 (Discovery, preparação de dados e planeamento de modelos); a
 │   │   ├── results.py        análise dos resultados (VC, bootstrap, importância)
 │   │   ├── clustering.py     segmentos de mutuários e grupos de estados
 │   │   ├── complementary.py  coorte madura, mudança de proporções, equidade
+│   │   ├── sensitivity.py    análises de sensibilidade (D17)
 │   │   └── models/
 │   │       ├── knn.py        kNN de raiz em NumPy (árvore k-d e pesquisa por blocos)
 │   │       ├── torch_mlp.py  rede neuronal (MLP) em PyTorch
@@ -112,6 +113,7 @@ rede neuronal é saltada.
 | 10 | `python scripts/run_clustering.py --k-mutuarios 2 --k-estados 3` | Clustering de mutuários e de estados (ver D13) | 10–20 min |
 | 11 | `python scripts/run_complementary.py` | Coorte madura, mudança de proporções, equidade | < 15 min |
 | 12 | `jupyter lab notebooks/02_modelacao.ipynb` | Notebook da Parte 2 (lê os resultados gravados; não treina) | < 1 min |
+| 13 | `python scripts/run_sensitivity.py` (primeiro com `--piloto`) | Análises de sensibilidade às suposições do desenho (D17) | 6–10 h |
 
 O passo 8 pode ser interrompido e retomado: volta a correr o mesmo comando e
 continua onde parou (cada configuração e cada modelo final ficam gravados
