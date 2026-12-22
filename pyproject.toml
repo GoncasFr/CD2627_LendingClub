@@ -15,6 +15,7 @@ dependencies = [
     "scipy",
     "matplotlib",
     "seaborn",
+    "umap-learn",
 ]
 
 [project.optional-dependencies]

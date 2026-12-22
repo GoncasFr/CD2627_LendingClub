@@ -14,6 +14,7 @@ Regras seguidas em todas as figuras:
 
 Cores (paleta de referência validada para daltonismo):
   classes -> 3 primeiros tons categóricos (azul, laranja, verde-água);
+  categorias ordinais (graus A-G) -> escala viridis;
   magnitude -> escala de um tom (azul); correlação -> azul-cinza-vermelho.
 """
 
@@ -22,9 +23,6 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
-import matplotlib
-
-matplotlib.use("Agg")  # gera ficheiros sem abrir janelas
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
@@ -49,8 +47,11 @@ SERIES = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17",
 CLASS_COLORS = {0: SERIES[0], 1: SERIES[1], 2: SERIES[2]}
 BLUE_RAMP = ["#cce3fd", "#9dc8f7", "#6aabf1", "#338ced", "#2370cd",
              "#1757ac", "#0e3d7e"]
-ORDINAL_7 = ["#84b9f3", "#519ced", "#338ced", "#2370cd", "#1b64be",
-             "#0f4a96", "#0e3d7e"]   # graus A..G (ordinal, claro -> escuro)
+# Categorias ORDINAIS de 7 níveis (graus A..G, contagens 0..6): escala viridis.
+# Tons distintos (roxo -> azul -> verde -> amarelo) com luminosidade crescente,
+# por isso distinguem-se E preservam a ordem; segura para daltonismo e para
+# impressão a preto e branco. Substitui 7 tons de azul (difíceis de separar).
+ORDINAL_7 = ['#440154', '#453581', '#34618d', '#24868e', '#25ac82', '#67cc5c', '#cae11f']
 SEQ_CMAP = LinearSegmentedColormap.from_list("seq_blue", ["#f7fbff"] + BLUE_RAMP)
 DIV_CMAP = LinearSegmentedColormap.from_list(
     "div", ["#0e3d7e", "#338ced", "#efefef", "#ec4647", "#8f1d1d"])

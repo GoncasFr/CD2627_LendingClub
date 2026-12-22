@@ -29,3 +29,6 @@ datasets/processed/
 # Ficheiros gerados pela instalação do pacote
 *.egg-info/
 .pytest_cache/
+
+# Cópias automáticas do Jupyter
+.ipynb_checkpoints/

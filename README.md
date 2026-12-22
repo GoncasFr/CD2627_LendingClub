@@ -1,53 +1,98 @@
-# Modelação Preditiva de Risco de Crédito no Mercado P2P (LendingClub)
-**Mestrado em Engenharia Informática — Universidade da Madeira**  
-**Unidade Curricular:** Ciência de Dados (2026/2027)  
-**Autor:** Gonçalo Franquinho  
+# Risco de crédito e taxa de juro na LendingClub (2013–2018)
+
+**Mestrado em Engenharia Informática — Universidade da Madeira**
+**Unidade curricular:** Ciência de Dados (2026/2027)
+**Autor:** Gonçalo Franquinho
+
+Projeto organizado segundo o *Data Analytics Lifecycle*. A **Parte 1** cobre as
+Fases 1 a 3 (Discovery, preparação de dados e planeamento de modelos); a
+**Parte 2** cobrirá as Fases 4 a 6 (modelação, avaliação e operacionalização).
 
 ---
 
-## 1. Objetivos do Projeto (Fases 1 a 3)
-Este repositório documenta a implementação prática das três primeiras fases do ciclo analítico sobre a base de dados histórica da LendingClub (2007–2018):
-* **Regressão Pré-Precificação:** Estimação da taxa de juro nominal (`int_rate`) sem fuga de informação.
-* **Classificação Ordinal a 3 Classes:** Antecipação do desfecho do crédito (*Good standing*, *At risk*, *Default*) no momento da concessão contratual.
-* **Clustering Não-Supervisionado:** Mapeamento de perfis patrimoniais e de solvabilidade.
+## 1. Tarefas
 
----
+| Tarefa | Pergunta | Momento de previsão | Alvo |
+|---|---|---|---|
+| Regressão | Que taxa de juro receberia este candidato? | antes da precificação | `int_rate` |
+| Classificação | Qual será o desfecho do empréstimo? | na originação | 3 classes de `loan_status` (Good standing / At risk / Default) |
+| Clustering | Que perfis de mutuários e de estados existem? | — | — |
 
-## 2. Metodologia e Salvaguardas Metodológicas
-* **Auditoria Anti-Leakage:** Exclusão sistemática de variáveis de cobrança pós-originação (`total_pymnt`, `recoveries`, `last_fico_*`) e de variáveis determinísticas da taxa na regressão (`grade`, `sub_grade`, `installment`).
-* **Mitigação do Viés de Censura à Direita:** Exclusão estrita de empréstimos com estado ativo (`Current`) sem mora registada.
-* **Particionamento Temporal:** Corte cronológico fixado em 01/01/2017:
-  * **Treino Histórico (2007–2016):** 1 129 813 registos (utilizados na análise exploratória, testes e engenharia).
-  * **Teste Final Held-Out (2017–2018):** 249 789 registos blindados contra leitura.
-* **Inferência Estatística:** Testes formais (Mann-Whitney U, Welch's t-test e Qui-Quadrado) subordinados à análise de pressupostos e dimensão do efeito (*effect size*).
-* **Engenharia de Atributos:** 12 novas variáveis financeiras com salvaguarda de denominadores e estabilização via *Winsorization*.
+## 2. Estrutura do repositório
 
----
+```
+├── src/
+│   ├── lendingclub/          pacote do projeto (programação orientada a objetos)
+│   │   ├── config.py         caminhos, datas de corte, constantes
+│   │   ├── parsing.py        conversões determinísticas (texto -> datas/números)
+│   │   ├── eligibility.py    elegibilidade das 151 colunas por tarefa
+│   │   ├── loaders.py        leitura dos ficheiros accepted e rejected
+│   │   ├── cleaning.py       limpeza determinística e registo de exclusões
+│   │   ├── cohorts.py        coortes de regressão, classificação e madura
+│   │   ├── splits.py         partições temporais e validação cruzada temporal
+│   │   ├── features.py       engenharia de features + catálogo
+│   │   ├── preprocessing.py  pipelines scikit-learn por tarefa
+│   │   ├── eda.py            figuras da análise exploratória
+│   │   ├── hypothesis.py     testes de hipóteses (effect size, bootstrap, Holm)
+│   │   ├── dimred.py         PCA e UMAP
+│   │   └── analysis.py       funções partilhadas por scripts e notebook
+│   └── profiling.py          auditoria dos ficheiros brutos
+├── scripts/                  passos pesados, corridos uma vez
+├── notebooks/
+│   └── 01_preparacao_eda.ipynb   Parte 1: preparação, EDA, hipóteses, features
+├── tests/                    testes automáticos (pytest)
+├── outputs/
+│   ├── profiling/            tabelas da auditoria
+│   ├── figures/eda/          figuras (PNG para o notebook, PDF para o LaTeX)
+│   └── tables/               tabelas de evidência (elegibilidade, exclusões, ...)
+├── r_scripts/                trabalho em R da entrega intercalar
+├── reports/                  relatório em LaTeX
+└── datasets/                 dados (NÃO versionados: ver secção 3)
+```
 
-## 3. Estrutura do Repositório
-* `notebooks/`: Caderno Jupyter com análise exploratória, PCA, UMAP e engenharia de atributos em Python.
-* `r_scripts/`: Pipeline analítico completo em R (`01_analysis_and_hypotheses.R`) validando a consistência dos testes e variáveis.
-* `outputs/`: 
-  * `figures/`: Gráficos gerados (formatos vetorial PDF e imagem PNG).
-  * `tables/`: Tabelas descritivas exportadas.
-* `reports/`: Código-fonte em LaTeX (formato conferência IEEE) e relatório intercalar compilado.
-* `datasets/`: Pasta local para acomodar os dados (ignorada no versionamento devido ao volume de dados).
+## 3. Dados (descarregar à parte)
 
----
+Os dados não estão no GitHub (cerca de 3,3 GB). Descarregar do Kaggle:
+<https://www.kaggle.com/datasets/wordsforthewise/lending-club>
 
-## 4. Instruções de Reprodução
+1. Descarregar e descompactar os dois ficheiros.
+2. Colocá-los na pasta `datasets/` com **estes nomes exatos**:
+   - `datasets/accepted_2007_to_2018Q4.csv`
+   - `datasets/rejected_2007_to_2018Q4.csv`
 
-### Requisitos em Python
-Para preparar o ambiente virtual e executar a análise exploratória em Python:
-1. Criar e ativar o ambiente virtual:
-   python3 -m venv .venv
-   source .venv/bin/activate
-2. Instalar as dependências necessárias:
-   pip install pandas numpy scipy matplotlib seaborn scikit-learn umap-learn optuna
-3. Executar o caderno Jupyter:
-   jupyter notebook notebooks/01_eda_and_hypotheses.ipynb
+## 4. Instalação
 
-### Requisitos em R
-Para reproduzir os testes estatísticos e a engenharia de atributos via terminal:
-1. Executar o script R diretamente:
-   Rscript r_scripts/01_analysis_and_hypotheses.R
+Requer Python 3.10 ou superior.
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e ".[dev]"
+```
+
+O `pip install -e` instala o pacote `lendingclub` em modo editável e todas as
+dependências declaradas no `pyproject.toml`.
+
+## 5. Execução (por esta ordem)
+
+| # | Comando | O que faz | Tempo aprox. |
+|---|---|---|---|
+| 1 | `python src/profiling.py` | Auditoria dos CSV brutos → `outputs/profiling/` | 2 min |
+| 2 | `python scripts/build_datasets.py` | Limpeza, coortes e partições → `datasets/processed/*.parquet` e tabelas de exclusões | 1–2 min |
+| 3 | `python scripts/build_features_report.py` | Catálogo de features e verificação do pipeline | 30 s |
+| 4 | `python scripts/run_eda.py` | Figuras A1–F3 e testes de hipóteses H1–H6 | 2–5 min |
+| 5 | `python scripts/run_dimred.py` | PCA e UMAP (G1, G2) | 1 min |
+| 6 | `jupyter lab notebooks/01_preparacao_eda.ipynb` | Notebook da Parte 1 (explica e reproduz tudo) | 3–5 min |
+
+Testes automáticos: `pytest` (a partir da raiz do projeto).
+
+## 6. Decisões metodológicas principais
+
+- **Coorte a partir de 2013:** antes disso cerca de 25 colunas de bureau não eram recolhidas.
+- **Uma coorte por tarefa:** a regressão inclui empréstimos `Current` (a taxa é conhecida desde a emissão); a classificação exclui-os.
+- **Partições por data de calendário:** regressão treino 2013–2017 / teste 2018; classificação treino 2013–2016 / teste 2017–2018.
+- **Fotografia única do estado (março de 2019):** a classificação é uma validação *out-of-time* numa fotografia única, não um *backtest* histórico; uma coorte complementar de empréstimos já terminados mede o enviesamento.
+- **Elegibilidade por momento de previsão:** grau, sub-grau, prestação e verificação de rendimento proibidos na regressão; 37 colunas de *leakage* excluídas das duas tarefas.
+- **Transformações aprendidas só no treino**, dentro de pipelines scikit-learn.
+
+A justificação completa de cada decisão está no notebook.

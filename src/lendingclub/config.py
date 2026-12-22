@@ -6,13 +6,17 @@ sítio. Assim, notebooks, scripts e testes usam exatamente os mesmos valores.
 
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass, field
 from pathlib import Path
 
 import pandas as pd
 
-# Raiz do projeto: src/lendingclub/config.py -> parents[2]
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
+# Raiz do projeto: src/lendingclub/config.py -> parents[2].
+# A variável de ambiente LENDINGCLUB_ROOT permite apontar para outra pasta
+# (usada nos testes com dados sintéticos); normalmente não é definida.
+PROJECT_ROOT = Path(os.environ.get(
+    "LENDINGCLUB_ROOT", Path(__file__).resolve().parents[2])).resolve()
 
 RANDOM_STATE = 42
 

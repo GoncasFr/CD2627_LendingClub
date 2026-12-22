@@ -16,6 +16,8 @@ Módulos da etapa 2 (features e pré-processamento):
 Módulos da etapa 3 (EDA e testes de hipóteses):
     eda          EDAPlotter: figuras A1-F3 e diagnóstico das features
     hypothesis   HypothesisTester: testes, effect sizes, bootstrap, Holm
+    dimred       DimensionalityReducer: PCA (G1) e UMAP (G2)
+    analysis     funções partilhadas pelo script run_eda.py e pelo notebook
 """
 
 __version__ = "0.2.0"
