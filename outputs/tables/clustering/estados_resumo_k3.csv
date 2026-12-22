@@ -1,0 +1,4 @@
+grupo_kmeans,n_estados,taxa_aprovacao_pct,taxa_default_pct,montante_medio_aceites,montante_medio_rejeitados,estados
+1,19,11.92,16.89,14695.58,13928.26,"AZ, CA, CO, CT, DC, IL, KS, ME, MN, MT, NH, NV, OR, RI, UT, VT, WA, WI, WV"
+2,9,11.0,19.87,15834.4,14906.6,"AK, HI, MA, MD, ND, NJ, TX, VA, WY"
+3,22,9.18,21.5,14549.79,12953.5,"AL, AR, DE, FL, GA, ID, IN, KY, LA, MI, MO, MS, NC, NE, NM, NY, OH, OK, PA, SC, SD, TN"

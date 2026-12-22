@@ -152,7 +152,11 @@ class BorrowerClustering:
         rows = []
         for b in range(n_boot):
             idx = rng.integers(0, len(res.Z), len(res.Z))
-            km = KMeans(res.k, n_init=3, random_state=self.random_state + b)
+            # mesmo nº de inicializações da solução de referência: com menos,
+            # o K-Means cai mais vezes num mínimo local e a "instabilidade"
+            # passaria a medir o método, não os dados
+            km = KMeans(res.k, n_init=self.n_init,
+                        random_state=self.random_state + b)
             km.fit(res.Z[idx])
             rows.append({"reamostragem": b + 1, "ari": adjusted_rand_score(
                 res.labels, km.predict(res.Z))})
@@ -332,6 +336,7 @@ class StateClustering:
         apply_style()
         d = res.labels
         fig, ax = plt.subplots(figsize=(7.5, 5))
+        texts = []
         for g in sorted(d["grupo_kmeans"].unique()):
             s = d[d["grupo_kmeans"] == g]
             ax.scatter(s["taxa_aprovacao_pct"], s["taxa_default_pct"],
@@ -339,13 +344,67 @@ class StateClustering:
                        color=SERIES[(g - 1) % len(SERIES)], label=f"Grupo {g}",
                        edgecolor="white", linewidth=0.8, zorder=3)
             for st, row in s.iterrows():
-                ax.annotate(st, (row["taxa_aprovacao_pct"],
-                                 row["taxa_default_pct"]),
-                            xytext=(3, 2), textcoords="offset points",
-                            fontsize=6.5, color=TEXT_2)
+                texts.append(ax.annotate(
+                    st, (row["taxa_aprovacao_pct"], row["taxa_default_pct"]),
+                    xytext=(4, 3), textcoords="offset points", fontsize=6.5,
+                    color=TEXT_2, arrowprops=dict(arrowstyle="-", lw=0.4,
+                                                  color="#b0b0b0",
+                                                  shrinkA=0, shrinkB=2)))
         ax.set(xlabel="taxa de aprovação estimada (%)",
                ylabel="taxa de default (%)",
                title="Grupos de estados (2013–2016; tamanho = nº de aceites)")
         ax.legend(frameon=False)
         fig.tight_layout()
+        _repel_labels(fig, texts)
         return fig
+
+
+def _repel_labels(fig, texts, radii=(4, 8, 12, 17, 23, 30)):
+    """Coloca cada rótulo na primeira posição livre à volta do seu ponto.
+
+    Experimenta 8 direções a distâncias crescentes (em pontos tipográficos)
+    e escolhe a primeira que não se sobrepõe a rótulos já colocados nem sai
+    dos eixos. Os rótulos em zonas mais densas são colocados primeiro.
+    Número de tentativas limitado: nunca "foge" para fora da figura.
+    """
+    if not texts:
+        return
+    fig.canvas.draw()
+    renderer = fig.canvas.get_renderer()
+    ax = texts[0].axes
+    frame = ax.get_window_extent(renderer)
+    dirs = [(1, 1), (1, -1), (-1, 1), (-1, -1), (1, 0), (-1, 0), (0, 1),
+            (0, -1)]
+    pts = np.array([ax.transData.transform(t.xy) for t in texts])
+    dens = [(np.hypot(*(pts - p).T) < 25).sum() for p in pts]
+    placed = []
+
+    def box(t):
+        return t.get_window_extent(renderer).expanded(1.08, 1.2)
+
+    for i in np.argsort(dens)[::-1]:
+        t = texts[i]
+        best = None
+        for r in radii:
+            for dx, dy in dirs:
+                t.xyann = (dx * r, dy * r)
+                t.set_ha("left" if dx > 0 else "right" if dx < 0
+                         else "center")
+                t.set_va("bottom" if dy > 0 else "top" if dy < 0
+                         else "center")
+                b = box(t)
+                inside = (b.x0 >= frame.x0 and b.x1 <= frame.x1
+                          and b.y0 >= frame.y0 and b.y1 <= frame.y1)
+                if inside and not any(b.overlaps(o) for o in placed):
+                    best = (dx, dy, r)
+                    break
+            if best:
+                break
+        if best is None:                       # sem lugar livre: o mais perto
+            dx, dy, r = 1, 1, radii[0]
+            t.xyann = (dx * r, dy * r)
+            t.set_ha("left")
+            t.set_va("bottom")
+        elif best[2] <= radii[0]:               # perto: sem linha-guia
+            t.arrow_patch.set_visible(False)
+        placed.append(box(t))

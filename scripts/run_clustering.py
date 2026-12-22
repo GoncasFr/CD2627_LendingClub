@@ -13,14 +13,15 @@ a correr com --k-mutuarios / --k-estados.
 Saídas
 ------
 outputs/tables/clustering/
-    mutuarios_selecao_k.csv     critérios por k e algoritmo
-    mutuarios_perfil.csv        perfil dos grupos + taxa de juro e default
-    mutuarios_estabilidade.csv  ARI bootstrap
-    estados_selecao_k.csv, estados_grupos.csv, estados_resumo.csv,
-    estados_excluidos.csv
+    mutuarios_selecao_k.csv         critérios por k e algoritmo
+    mutuarios_perfil_k<k>.csv       perfil dos grupos + taxa de juro e default
+    mutuarios_estabilidade_k<k>.csv ARI bootstrap
+    estados_selecao_k.csv, estados_grupos_k<k>.csv,
+    estados_resumo_k<k>.csv, estados_excluidos.csv
+    (o k entra no nome: soluções com k diferentes não se substituem)
 outputs/figures/clustering/
-    k1_mutuarios_selecao, k2_mutuarios_perfil, k3_estados_dendrograma,
-    k4_estados_grupos   (PNG + PDF)
+    k1_mutuarios_selecao, k2_mutuarios_perfil_k<k>,
+    k3_estados_dendrograma, k4_estados_grupos_k<k>   (PNG + PDF)
 """
 
 from __future__ import annotations
@@ -86,13 +87,14 @@ def main() -> None:
             print(f"k provisório (maior silhueta K-Means): {k}")
         bc.fit(res, k)
         stab = bc.stability(res)
-        stab.round(4).to_csv(tab / "mutuarios_estabilidade.csv", index=False)
+        stab.round(4).to_csv(tab / f"mutuarios_estabilidade_k{k}.csv",
+                              index=False)
         print(f"Estabilidade (ARI bootstrap): média {stab['ari'].mean():.3f}"
               f", mínimo {stab['ari'].min():.3f}")
         prof = bc.profile(res, outcome)
-        prof.to_csv(tab / "mutuarios_perfil.csv")
+        prof.to_csv(tab / f"mutuarios_perfil_k{k}.csv")
         print(prof.to_string())
-        saver.save(bc.fig_profile(res), "k2_mutuarios_perfil")
+        saver.save(bc.fig_profile(res), f"k2_mutuarios_perfil_k{k}")
         plt.close("all")
 
     if args.so != "mutuarios":
@@ -111,12 +113,12 @@ def main() -> None:
         if args.k_estados is None:
             print(f"k provisório (maior silhueta K-Means): {k}")
         groups = sc.fit(res, k)
-        groups.round(3).to_csv(tab / "estados_grupos.csv")
+        groups.round(3).to_csv(tab / f"estados_grupos_k{k}.csv")
         summary = sc.summary(res)
-        summary.to_csv(tab / "estados_resumo.csv")
+        summary.to_csv(tab / f"estados_resumo_k{k}.csv")
         print(summary.to_string())
         saver.save(sc.fig_dendrogram(res), "k3_estados_dendrograma")
-        saver.save(sc.fig_map(res), "k4_estados_grupos")
+        saver.save(sc.fig_map(res), f"k4_estados_grupos_k{k}")
         plt.close("all")
     print("\nConcluído.")
 
