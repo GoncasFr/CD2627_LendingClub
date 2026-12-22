@@ -1,0 +1,15 @@
+,coluna_1,coluna_2,spearman
+1969,open_acc,num_sats,0.9982515537792763
+4057,dti,dti_joint,0.9970667534637391
+547,annual_inc,annual_inc_joint,0.9938262959413902
+2353,num_actv_rev_tl,num_rev_tl_bal_gt_0,0.9882643326498975
+5540,int_rate,sub_grade_num,0.9838451955937387
+781,tot_cur_bal,tot_hi_cred_lim,0.9759108996442035
+5617,grade_num,sub_grade_num,0.9726809828109798
+484,loan_amnt,installment,0.9678135979188711
+5539,int_rate,grade_num,0.9575419839280892
+5080,loan_to_income,installment_to_disposable,0.9465856335025659
+2130,pub_rec,adverse_records_total,0.9437635996923505
+783,tot_cur_bal,avg_cur_bal,0.9275229315102009
+4155,dti_joint,dti_post_loan,0.9209911221528897
+4078,dti,dti_post_loan,0.9181039860431011

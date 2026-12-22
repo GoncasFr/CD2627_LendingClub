@@ -111,12 +111,17 @@ def _has_emp_title(d, task):
 
 
 def _credit_history_years(d, task):
-    if task == "regressao":
-        # pré-precificação: idade da conta rotativa mais antiga (bureau)
-        return d["mo_sin_old_rev_tl_op"].astype("float64") / 12
     # originação: relativa ao mês de emissão (enunciado, Secção 3)
     days = (d["issue_d"] - d["earliest_cr_line"]).dt.days
     return (days / 365.25).clip(lower=0)
+
+
+def _revol_limit_to_income(d, task):
+    return safe_div(d["total_rev_hi_lim"], d["income_eff"])
+
+
+def _loan_to_revol_limit(d, task):
+    return safe_div(d["loan_amnt"], d["total_rev_hi_lim"])
 
 
 def _dti_post_loan(d, task):
@@ -137,12 +142,6 @@ CATALOG: List[FeatureSpec] = [
                 "Peso do empréstimo face ao rendimento anual.",
                 "Rendimento omisso -> omisso (imputado no pipeline).",
                 True, True, _loan_to_income),
-    FeatureSpec("disposable_income_monthly", "rendimento efetivo, DTI efetivo",
-                "income_eff / 12 * (1 - dti_eff / 100)",
-                "Rendimento mensal que sobra depois das dívidas atuais "
-                "(capacidade de pagamento).",
-                "Rendimento ou DTI omisso -> omisso.",
-                True, True, _disposable_income),
     FeatureSpec("nonmortgage_debt_to_income",
                 "total_bal_ex_mort, rendimento efetivo",
                 "total_bal_ex_mort / income_eff",
@@ -192,15 +191,26 @@ CATALOG: List[FeatureSpec] = [
                 "Substitui o texto livre de 512 mil valores (decisão D4).",
                 "Nunca omisso.",
                 True, True, _has_emp_title),
-    FeatureSpec("credit_history_years",
-                "regressão: mo_sin_old_rev_tl_op | classificação: issue_d, "
-                "earliest_cr_line",
-                "regressão: mo_sin_old_rev_tl_op / 12 | classificação: "
+    FeatureSpec("credit_history_years", "issue_d, earliest_cr_line",
                 "(issue_d - earliest_cr_line) em anos",
-                "Idade do historial de crédito. Na regressão não se usa a "
-                "data de financiamento (enunciado: referência pré-preço).",
+                "Idade do historial de crédito à data de emissão. Só na "
+                "classificação: na regressão a versão possível seria "
+                "mo_sin_old_rev_tl_op / 12, uma mera mudança de escala de uma "
+                "coluna que já existe (diagnóstico D2).",
                 "Origem omissa -> omisso.",
-                True, True, _credit_history_years),
+                False, True, _credit_history_years),
+    FeatureSpec("revol_limit_to_income", "total_rev_hi_lim, rendimento efetivo",
+                "total_rev_hi_lim / income_eff",
+                "Crédito rotativo disponível face ao rendimento: acesso a "
+                "crédito concedido por outros credores.",
+                "Denominador omisso ou <= 0 -> omisso.",
+                True, True, _revol_limit_to_income),
+    FeatureSpec("loan_to_revol_limit", "loan_amnt, total_rev_hi_lim",
+                "loan_amnt / total_rev_hi_lim",
+                "Tamanho do empréstimo face às linhas de crédito que o "
+                "cliente já tem (relevante na consolidação de dívida).",
+                "Limite omisso ou 0 -> omisso.",
+                True, True, _loan_to_revol_limit),
     FeatureSpec("dti_post_loan", "dti efetivo, installment, rendimento",
                 "dti_eff + 100 * installment / (income_eff / 12)",
                 "DTI incluindo a nova prestação (o dti original exclui-a).",
@@ -210,7 +220,9 @@ CATALOG: List[FeatureSpec] = [
                 "installment, rendimento e DTI efetivos",
                 "installment / max(rendimento livre, installment), em (0, 1]",
                 "Fração do rendimento livre consumida pela nova prestação; "
-                "1 = consome tudo.",
+                "1 = consome tudo. O rendimento livre (rendimento/12 × "
+                "(1 − DTI/100)) é calculado por dentro mas não é feature "
+                "própria: tem correlação 0,97 com annual_inc (D2).",
                 "Rendimento/DTI omisso -> omisso.",
                 False, True, _installment_to_disposable),
 ]

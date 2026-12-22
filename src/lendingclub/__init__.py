@@ -12,6 +12,10 @@ Módulos da etapa 1 (preparação de dados):
 Módulos da etapa 2 (features e pré-processamento):
     features       FeatureEngineer e catálogo das features novas
     preprocessing  pipelines por tarefa (transformações aprendidas)
+
+Módulos da etapa 3 (EDA e testes de hipóteses):
+    eda          EDAPlotter: figuras A1-F3 e diagnóstico das features
+    hypothesis   HypothesisTester: testes, effect sizes, bootstrap, Holm
 """
 
 __version__ = "0.2.0"

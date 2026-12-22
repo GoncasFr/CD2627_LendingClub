@@ -34,13 +34,23 @@ def test_pedidos_individuais_nunca_ficam_com_zero(model_frame):
     assert (out.loc[ind, "annual_inc_joint"] != 0).all()
 
 
-def test_idade_do_credito_depende_da_tarefa(model_frame):
+def test_idade_do_credito_so_na_classificacao(model_frame):
+    # na regressão seria só mo_sin_old_rev_tl_op / 12 (redundante, D2)
     reg = FeatureEngineer("regressao").fit_transform(model_frame)
     clf = FeatureEngineer("classificacao").fit_transform(model_frame)
-    np.testing.assert_allclose(reg["credit_history_years"],
-                               model_frame["mo_sin_old_rev_tl_op"] / 12)
-    assert not np.allclose(reg["credit_history_years"].fillna(0),
-                           clf["credit_history_years"].fillna(0))
+    assert "credit_history_years" not in reg.columns
+    assert (clf["credit_history_years"].dropna() >= 0).all()
+
+
+def test_rendimento_livre_nao_e_feature_mas_e_usado(model_frame):
+    clf = FeatureEngineer("classificacao").fit_transform(model_frame)
+    assert "disposable_income_monthly" not in clf.columns
+    assert clf["installment_to_disposable"].notna().any()
+
+
+def test_numero_exato_de_features():
+    assert len(feature_names("regressao")) == 12
+    assert len(feature_names("classificacao")) == 15
 
 
 def test_limites_das_features(model_frame):

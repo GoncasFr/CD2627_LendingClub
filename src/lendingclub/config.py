@@ -16,6 +16,13 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 RANDOM_STATE = 42
 
+# Fração da amostra aleatória do ficheiro rejected gravada na etapa 1
+REJECTED_SAMPLE_FRAC = 0.01
+
+# Data a partir da qual o Risk_Score do rejected deixa de ser o FICO
+# (dicionário de dados da LendingClub)
+RISK_SCORE_CHANGE = pd.Timestamp("2013-11-05")
+
 
 @dataclass(frozen=True)
 class Paths:

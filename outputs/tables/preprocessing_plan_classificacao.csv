@@ -19,7 +19,8 @@ total_bc_limit,montantes,original
 total_il_high_credit_limit,montantes,original
 avg_revolving_balance,montantes,feature nova
 avg_card_limit,montantes,feature nova
-disposable_income_monthly,montantes,feature nova
+revol_limit_to_income,montantes,feature nova
+loan_to_revol_limit,montantes,feature nova
 installment,montantes,original
 delinq_2yrs,contagens,original
 inq_last_6mths,contagens,original
@@ -69,12 +70,12 @@ revol_bal_to_income,continuas,feature nova
 mortgage_debt_share,continuas,feature nova
 open_to_total_acc_ratio,continuas,feature nova
 recent_accounts_share,continuas,feature nova
-credit_history_years,continuas,feature nova
 int_rate,continuas,original
 grade_num,continuas,derivada
 sub_grade_num,continuas,derivada
 dti_post_loan,continuas,feature nova
 installment_to_disposable,continuas,feature nova
+credit_history_years,continuas,feature nova
 is_joint,flags,derivada
 term_60,flags,derivada
 has_emp_title,flags,feature nova

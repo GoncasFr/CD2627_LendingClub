@@ -6,7 +6,8 @@ build_preprocessor(task) devolve um Pipeline do scikit-learn:
           |
     ColumnTransformer, um ramo por tipo de coluna:
       nunca      mths_since_*  -> flag "nunca aconteceu" + máximo do treino
-      montantes  log(1+x) -> mediana -> clipping p0.5/p99.5 -> z-score
+      montantes  montantes e rácios muito assimétricos:
+                 log(1+x) -> mediana -> clipping p0.5/p99.5 -> z-score
       contagens  log(1+x) -> mediana -> z-score (sem clipping: são quase
                  sempre 0 e o clipping apagaria os casos positivos)
       continuas  mediana -> clipping p0.5/p99.5 -> z-score
@@ -112,7 +113,7 @@ MONEY = ["loan_amnt", "annual_inc", "annual_inc_joint", "revol_bal",
          "tot_cur_bal", "tot_hi_cred_lim", "total_rev_hi_lim", "avg_cur_bal",
          "bc_open_to_buy", "total_bal_ex_mort", "total_bc_limit",
          "total_il_high_credit_limit", "avg_revolving_balance",
-         "avg_card_limit", "disposable_income_monthly"]
+         "avg_card_limit", "revol_limit_to_income", "loan_to_revol_limit"]
 
 COUNTS = ["delinq_2yrs", "inq_last_6mths", "open_acc", "total_acc", "pub_rec",
           "pub_rec_bankruptcies", "mort_acc", "num_actv_rev_tl", "tax_liens",
@@ -131,8 +132,7 @@ CONTINUOUS = ["dti", "dti_joint", "revol_util", "bc_util", "percent_bc_gt_75",
               "mths_since_recent_bc", "loan_to_income",
               "nonmortgage_debt_to_income",
               "revol_bal_to_income", "mortgage_debt_share",
-              "open_to_total_acc_ratio", "recent_accounts_share",
-              "credit_history_years"]
+              "open_to_total_acc_ratio", "recent_accounts_share"]
 
 FLAGS = ["is_joint", "term_60", "has_emp_title"]
 
@@ -141,7 +141,7 @@ CATEGORICAL = ["purpose", "home_ownership"]
 # Só na classificação (permitidas após a precificação / na originação)
 CLF_MONEY = ["installment"]
 CLF_CONTINUOUS = ["int_rate", "grade_num", "sub_grade_num", "dti_post_loan",
-                  "installment_to_disposable"]
+                  "installment_to_disposable", "credit_history_years"]
 CLF_CATEGORICAL = ["verification_status", "verification_status_joint"]
 
 # Colunas elegíveis substituídas por uma versão derivada (mesma informação)

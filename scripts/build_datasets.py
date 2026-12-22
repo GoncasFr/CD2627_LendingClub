@@ -37,7 +37,8 @@ import pandas as pd
 from lendingclub.cleaning import (DeterministicCleaner, ExclusionLog,
                                   ReplacementLog)
 from lendingclub.cohorts import Cohort, CohortBuilder
-from lendingclub.config import CLASS_NAMES, Paths, ProjectConfig
+from lendingclub.config import (CLASS_NAMES, REJECTED_SAMPLE_FRAC, Paths,
+                               ProjectConfig)
 from lendingclub.eligibility import ColumnEligibility
 from lendingclub.loaders import AcceptedLoader, RejectedLoader
 from lendingclub.splits import PeriodExpandingCV, TemporalSplitter
@@ -130,7 +131,7 @@ def main() -> None:
         rej_log = ExclusionLog("rejected")
         rloader = RejectedLoader(paths.rejected_csv, cleaner)
         summary = rloader.load(dates.cohort_start, dates.cohort_end,
-                               sample_frac=0.01,
+                               sample_frac=REJECTED_SAMPLE_FRAC,
                                random_state=cfg.random_state,
                                exclusions=rej_log)
         rloader.record_replacements(summary, replacements)
