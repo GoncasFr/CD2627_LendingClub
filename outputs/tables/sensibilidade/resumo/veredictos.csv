@@ -1,0 +1,9 @@
+exp,suposicao,resultado,veredicto
+A,a divisão temporal é necessária,"aleatória melhor em 8/8 comparações; RMSE 3,234–3,449 vs. 3,833–3,930; melhor F1 macro: HGB (aleatória) vs. Logística (temporal)",confirmada
+B,excluir os Current era correto,"sensibilidade At risk -2,1 a -1,4 p.p.; sensibilidade Default +0,3 a +1,9 p.p.; F1 macro +0,004 a +0,013; AUC bom vs. mau +0,007",parcial
+F,os resultados não dependem do acaso,"HGB vs. Floresta 0,0774 > dp 0,0113; MLP vs. Floresta 0,0186 > dp 0,0028; Floresta vs. Logística 0,0072 > dp 0,0028; Logística vs. kNN 0,0023 ≤ dp 0,0028",parcial
+G,não era preciso afinar na coorte madura,"HGB 0,702 → 0,706; Logística 0,702 → 0,702",confirmada
+C,os dados chegam,"6/10 curvas planas; fora da regra: HGB (cla.) -2,2%, MLP (cla.) +2,7%, kNN (reg.) 200 mil → 1000 mil: +1,06%, kNN (cla.) 200 mil → 500 mil: +1,25%",parcial
+D,a amostra de 300 mil chega para afinar,"perda da configuração escolhida: HGB (reg.) 0,43%; Ridge (reg.) 0,00%; Logística (cla.) 0,00%; HGB (cla.) 1,26%",parcial
+E,20 configurações chegam,"melhoria máxima 0,71% (Floresta); escolha entre famílias igual",confirmada
+H,a amostra de 100 mil chega para o clustering,"k=2: ARI médio 0,992, silhueta 0,141, default dos segmentos a 0,25 p.p. da amostra",confirmada

@@ -37,3 +37,4 @@ datasets/processed/
 outputs/models/**/*.joblib
 outputs/models/**/*.parquet
 outputs/models/registo_*.txt
+/outputs/tables/sensibilidade_piloto

@@ -1,0 +1,15 @@
+tarefa,fase,modelo,vc_propria,vc_folds_comuns,folds_comuns,vencedor
+regressao,original,hgb,3.3486300942203133,3.75428,"5,6",True
+regressao,original,mlp,3.832156101320747,3.832155,"5,6",False
+regressao,original,floresta,3.848795628710562,3.8487999999999998,"5,6",False
+regressao,3x,hgb,3.3486300942203133,3.75428,"5,6",True
+regressao,3x,mlp,3.8257655583001946,3.825765,"5,6",False
+regressao,3x,floresta,3.843021279797008,3.84302,"5,6",False
+classificacao,original,hgb,0.4142916231352173,0.4179,"3,4",True
+classificacao,original,logistica,0.3871658742790698,0.410765,"3,4",False
+classificacao,original,mlp,0.4031353658248969,0.403135,"3,4",False
+classificacao,original,floresta,0.4170541559459882,0.417055,"3,4",False
+classificacao,3x,hgb,0.414654788917031,0.42118,"3,4",True
+classificacao,3x,logistica,0.3872104024441192,0.41084,"3,4",False
+classificacao,3x,mlp,0.4031353658248969,0.403135,"3,4",False
+classificacao,3x,floresta,0.4200014547769448,0.42,"3,4",False

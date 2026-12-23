@@ -1,0 +1,2 @@
+model,params,folds,valores,fold_incoerente,desvio_pct,tarefa
+hgb,"{""l2_regularization"": 0.6292576951965628, ""learning_rate"": 0.026244354642275633, ""max_iter"": 400, ""max_leaf_nodes"": 127, ""min_samples_leaf"": 50}","1,2,3,4,5,6","3.11674,2.77795,3.64591,3.55464,3.70860,3.81418",3,13.89617453332541,regressao

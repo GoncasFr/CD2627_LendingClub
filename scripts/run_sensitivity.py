@@ -9,6 +9,9 @@ Como correr (raiz do projeto, .venv ativo)
     python scripts/run_sensitivity.py --piloto     # ~10-20 min: verifica tudo
     python scripts/run_sensitivity.py              # corrida longa (~8-10 h)
     python scripts/run_sensitivity.py --so A,B     # só algumas experiências
+    python scripts/run_sensitivity.py --refazer-suspeitos
+        # marca os resultados impossíveis já gravados e volta a calcular
+        # só esses (num processo novo, com os dados recarregados; ver D18)
 
 Retoma: se parar, volta a correr o mesmo comando; cada experiência continua
 onde ficou. Uma experiência com erro fica registada e as seguintes correm.
@@ -30,7 +33,8 @@ from datetime import datetime
 import pandas as pd
 
 from lendingclub.config import Paths
-from lendingclub.sensitivity import EXPERIMENTS, Context, Settings
+from lendingclub.sensitivity import (EXPERIMENTS, Context, Settings,
+                                     mark_suspects)
 
 
 class Tee:
@@ -53,6 +57,9 @@ def main() -> None:
     ap.add_argument("--piloto", action="store_true")
     ap.add_argument("--so", default="",
                     help="letras das experiências, ex.: A,B,F")
+    ap.add_argument("--refazer-suspeitos", action="store_true",
+                    help="refaz só as linhas com resultados impossíveis "
+                         "ou com erro")
     args = ap.parse_args()
 
     paths = Paths()
@@ -68,12 +75,26 @@ def main() -> None:
 
     ctx = Context(paths, out, Settings.pilot() if args.piloto
                   else Settings(), pilot=args.piloto)
-    wanted = {x.strip().upper() for x in args.so.split(",") if x.strip()}
     state_path = out / "estado.csv"
     state = (pd.read_csv(state_path) if state_path.exists()
              else pd.DataFrame(columns=["exp", "nome", "status", "inicio",
                                         "fim", "minutos", "erro"]))
+    wanted = {x.strip().upper() for x in args.so.split(",") if x.strip()}
     print(f"Início: {datetime.now():%Y-%m-%d %H:%M} | piloto={args.piloto}")
+    if args.refazer_suspeitos:
+        cv0 = pd.read_csv(paths.root / "outputs" / "models" / "regressao"
+                          / "cv_resultados.csv")
+        max_rmse = float(cv0.loc[cv0["model"] == "dummy", "rmse"].min())
+        print(f"Regra: RMSE acima de {max_rmse:.4f} (Dummy na VC) = "
+              "resultado impossível")
+        todo = mark_suspects(out, max_rmse)
+        if not todo:
+            print("Nenhum resultado suspeito ou com erro: nada a refazer.")
+            return
+        print("A refazer: " + ", ".join(f"{k} ({n} linha(s))"
+                                         for k, n in sorted(todo.items())))
+        state = state[~state["exp"].isin(todo)]
+        wanted = set(todo)
     try:
         import torch
         print(f"GPU: {torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'não (CPU)'}")

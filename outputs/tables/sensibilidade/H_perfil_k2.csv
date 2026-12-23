@@ -1,0 +1,3 @@
+grupo,n,pct,mediana_annual_inc,mediana_loan_amnt,mediana_dti,mediana_revol_util,mediana_fico_range_low,mediana_mort_acc,mediana_tot_cur_bal,mediana_mo_sin_old_rev_tl_op,mediana_inq_last_6mths,taxa_juro_media,pct_60_meses,pct_graus_A_B,n_com_desfecho,taxa_default_pct
+1,876510,52.501,84000.0,18000.0,19.28,52.3,695.0,2.0,193110.0,195.0,0.0,12.75,36.918,50.314,540822,18.299
+2,793014,47.499,50000.0,10000.0,16.61,52.1,680.0,0.0,30093.0,134.0,0.0,13.712,19.654,41.242,495838,21.635

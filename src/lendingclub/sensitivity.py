@@ -35,7 +35,7 @@ from .clustering import BorrowerClustering
 from .complementary import binary_eval, mature_36m
 from .config import RANDOM_STATE, Paths
 from .evaluation import (SELECTION, FoldCache, ResultsLog, aligned_proba,
-                         config_key, evaluate_cv, random_search,
+                         baseline_rmse, config_key, evaluate_cv, random_search,
                          task_metrics, tuning_sample)
 from .models.registry import models_for
 from .models.torch_mlp import torch_available
@@ -143,17 +143,46 @@ def evaluate(tarefa: str, model, X: pd.DataFrame, y) -> Dict[str, float]:
     return out
 
 
+# Regra de plausibilidade (D18): um modelo treinado nunca é PIOR do que o
+# Dummy (prever sempre a média do treino). Acima disso, o resultado só pode
+# vir de dados corrompidos na memória.
+
+def plausible(tarefa: str, metrics: Dict[str, float],
+              baseline: Optional[float] = None) -> bool:
+    if tarefa == "regressao":
+        r = metrics.get("rmse", np.nan)
+        limit = baseline if baseline is not None else np.inf
+        return bool(np.isfinite(r) and r <= limit)
+    return bool(np.isfinite(metrics.get("f1_macro", np.nan)))
+
+
 def fit_eval(ctx, log: ResultsLog, key: str, tarefa: str, model, Xtr, ytr,
              Xte, yte, info: dict) -> None:
-    """Treina, avalia e grava UMA linha (salta se a chave já existe)."""
+    """Treina, avalia e grava UMA linha (salta se a chave já existe).
+
+    Se o resultado for impossível (ver plausible), tenta outra vez; se
+    continuar impossível, grava status="suspeito" (refeito depois com
+    --refazer-suspeitos, num processo novo e com os dados recarregados).
+    """
     if key in log.done():
         return
-    t0 = time.perf_counter()
-    model.fit(Xtr, ytr)
-    t1 = time.perf_counter()
-    row = {"key": key, **info, **evaluate(tarefa, model, Xte, yte),
+    for attempt in (1, 2):
+        t0 = time.perf_counter()
+        model.fit(Xtr, ytr)
+        t1 = time.perf_counter()
+        metrics = evaluate(tarefa, model, Xte, yte)
+        base = (float(np.sqrt(np.mean((np.asarray(yte, float)
+                                       - np.mean(ytr)) ** 2)))
+                if tarefa == "regressao" else None)
+        if plausible(tarefa, metrics, base):
+            status = "ok"
+            break
+        status = "suspeito"
+        print(f"    {key}: resultado impossível (tentativa {attempt})",
+              flush=True)
+    row = {"key": key, **info, **metrics,
            "fit_s": t1 - t0, "n_treino": len(ytr), "n_aval": len(yte),
-           "status": "ok"}
+           "status": status}
     log.append(row)
     metric = "rmse" if tarefa == "regressao" else "f1_macro"
     print(f"    {key}: {metric}={row[metric]:.4f} ({t1 - t0:.0f}s)", flush=True)
@@ -400,14 +429,23 @@ def exp_d(ctx: Context) -> None:
                 continue
             p = json.loads(ptxt)
             t0 = time.perf_counter()
-            rows = evaluate_cv(lambda: make(task, m, p), cache, task,
-                               LABELS[tarefa])
-            full = float(np.mean([r[metric] for r in rows]))
+            for attempt in (1, 2):
+                rows = evaluate_cv(lambda: make(task, m, p), cache, task,
+                                   LABELS[tarefa])
+                full = float(np.mean([r[metric] for r in rows]))
+                ok = plausible(tarefa, {metric: full},
+                               baseline_rmse(cache)
+                               if tarefa == "regressao" else None)
+                if ok:
+                    break
+                print(f"    {key}: resultado impossível (tentativa "
+                      f"{attempt})", flush=True)
             log.append({"key": key, "tarefa": tarefa, "modelo": m,
                         "posicao_na_amostra": rank, "params": ptxt,
                         f"{metric}_vc_amostra": sample_metric,
                         f"{metric}_vc_completa": full,
-                        "total_s": time.perf_counter() - t0, "status": "ok"})
+                        "total_s": time.perf_counter() - t0,
+                        "status": "ok" if ok else "suspeito"})
             print(f"    {key}: {metric} amostra {sample_metric:.4f} → "
                   f"completa {full:.4f}", flush=True)
         del cache
@@ -497,6 +535,45 @@ def exp_h(ctx: Context) -> None:
         bc.profile(res, outcome).to_csv(f_prof)
         print(f"    k={k}: ARI médio {stab['ari'].mean():.3f}, mínimo "
               f"{stab['ari'].min():.3f}", flush=True)
+
+
+def mark_suspects(out: Path, max_rmse: float) -> Dict[str, int]:
+    """Marca como "suspeito" as linhas gravadas com resultados impossíveis.
+
+    max_rmse: RMSE do Dummy na validação cruzada original (prever a
+    mediana); nenhum modelo treinado pode ser pior do que isso.
+
+    Devolve {letra da experiência: nº de linhas a refazer} (inclui as
+    linhas com erro que nunca chegaram a ter um resultado válido). As
+    linhas marcadas deixam de contar como feitas, por isso a experiência
+    volta a calculá-las (e só elas) na próxima corrida.
+    """
+    todo: Dict[str, int] = {}
+    for f in sorted(out.glob("[A-H]_*.csv")):
+        df = pd.read_csv(f)
+        if df.empty or "status" not in df or "key" not in df:
+            continue
+        bad = pd.Series(False, index=df.index)
+        for col in df.columns:
+            if col == "rmse" or col in ("rmse_vc_amostra",
+                                        "rmse_vc_completa"):
+                v = pd.to_numeric(df[col], errors="coerce")
+                bad |= v.notna() & (v > max_rmse)
+        if "model" in df:                       # o próprio Dummy fica
+            bad &= df["model"] != "dummy"
+        if "modelo" in df:
+            bad &= df["modelo"] != "dummy"
+        bad &= df["status"] == "ok"
+        df.loc[bad, "status"] = "suspeito"
+        ok_keys = set(df.loc[df["status"] == "ok", "key"])
+        pending = df.loc[(df["status"] != "ok")
+                         & ~df["key"].isin(ok_keys), "key"].nunique()
+        if bad.any():
+            df.to_csv(f, index=False)
+        if pending:
+            letter = f.name[0]
+            todo[letter] = todo.get(letter, 0) + int(pending)
+    return todo
 
 
 EXPERIMENTS = [("A", "divisão aleatória vs. temporal", exp_a),

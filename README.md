@@ -41,6 +41,7 @@ Fases 1 a 3 (Discovery, preparação de dados e planeamento de modelos); a
 │   │   ├── clustering.py     segmentos de mutuários e grupos de estados
 │   │   ├── complementary.py  coorte madura, mudança de proporções, equidade
 │   │   ├── sensitivity.py    análises de sensibilidade (D17)
+│   │   ├── sensitivity_report.py  veredictos e figuras das análises de sensibilidade
 │   │   └── models/
 │   │       ├── knn.py        kNN de raiz em NumPy (árvore k-d e pesquisa por blocos)
 │   │       ├── torch_mlp.py  rede neuronal (MLP) em PyTorch
@@ -49,7 +50,7 @@ Fases 1 a 3 (Discovery, preparação de dados e planeamento de modelos); a
 ├── scripts/                  passos pesados, corridos uma vez
 ├── notebooks/
 │   ├── 01_preparacao_eda.ipynb   Parte 1: preparação, EDA, hipóteses, features
-│   └── 02_modelacao.ipynb        Parte 2: modelos, avaliação, clustering, análises complementares
+│   └── 02_modelacao.ipynb        Parte 2: modelos, avaliação, clustering, análises complementares e de sensibilidade
 ├── tests/                    testes automáticos (pytest)
 ├── outputs/
 │   ├── profiling/            tabelas da auditoria
@@ -112,12 +113,15 @@ rede neuronal é saltada.
 | 9 | `python scripts/analyze_results.py` | Comparação dos modelos, bom vs. mau, erros por grau, importância | 10–20 min |
 | 10 | `python scripts/run_clustering.py --k-mutuarios 2 --k-estados 3` | Clustering de mutuários e de estados (ver D13) | 10–20 min |
 | 11 | `python scripts/run_complementary.py` | Coorte madura, mudança de proporções, equidade | < 15 min |
-| 12 | `jupyter lab notebooks/02_modelacao.ipynb` | Notebook da Parte 2 (lê os resultados gravados; não treina) | < 1 min |
-| 13 | `python scripts/run_sensitivity.py` (primeiro com `--piloto`) | Análises de sensibilidade às suposições do desenho (D17) | 6–10 h |
+| 12 | `python scripts/run_sensitivity.py` (primeiro com `--piloto`) | Análises de sensibilidade às suposições do desenho (D17) | 6–10 h |
+| 13 | `python scripts/analyze_sensitivity.py` | Veredicto de cada hipótese da D17, tabelas e figuras S1–S4 | segundos |
+| 14 | `jupyter lab notebooks/02_modelacao.ipynb` | Notebook da Parte 2 (lê os resultados gravados; não treina) | < 1 min |
 
-O passo 8 pode ser interrompido e retomado: volta a correr o mesmo comando e
-continua onde parou (cada configuração e cada modelo final ficam gravados
-assim que terminam).
+Os passos 8 e 12 podem ser interrompidos e retomados: volta a correr o mesmo
+comando e continua onde parou (cada configuração e cada modelo final ficam
+gravados assim que terminam). Se o passo 12 gravar resultados impossíveis
+(por exemplo, por instabilidade do hardware, ver D18),
+`python scripts/run_sensitivity.py --refazer-suspeitos` marca-os e refá-los.
 
 Testes automáticos: `pytest` (a partir da raiz do projeto).
 

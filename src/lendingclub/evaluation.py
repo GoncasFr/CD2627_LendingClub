@@ -285,6 +285,18 @@ def _as_float32(X) -> pd.DataFrame:
     return pd.DataFrame(np.asarray(X, dtype=np.float32))
 
 
+def baseline_rmse(cache: "FoldCache",
+                  folds: Optional[Iterable[int]] = None) -> float:
+    """RMSE médio do Dummy (prever a média do treino) nos folds dados."""
+    use = cache.fold_ids if folds is None else list(folds)
+    vals = []
+    for k in use:
+        _, ytr, _, yva = cache.folds[k]
+        vals.append(np.sqrt(np.mean((np.asarray(yva, float)
+                                     - np.mean(ytr)) ** 2)))
+    return float(np.mean(vals))
+
+
 def evaluate_cv(make_estimator: Callable[[], object], cache: FoldCache,
                 task: str, labels: Optional[Sequence[int]] = None,
                 folds: Optional[Iterable[int]] = None) -> List[Dict]:
@@ -347,8 +359,25 @@ def random_search(model_name: str, make_estimator: Callable[[dict], object],
                "n_rows": cache.n_rows}
         t0 = time.perf_counter()
         try:
-            fold_rows = evaluate_cv(lambda: make_estimator(params), cache,
-                                    task, labels, folds)
+            for attempt in (1, 2):
+                try:
+                    fold_rows = evaluate_cv(lambda: make_estimator(params),
+                                            cache, task, labels, folds)
+                    value = float(np.mean([r[metric] for r in fold_rows]))
+                    # pior do que o Dummy (prever a média do treino) =
+                    # resultado impossível: dados corrompidos (ver D18)
+                    limit = baseline_rmse(cache, folds)
+                    if (task == "regression" and model_name != "dummy"
+                            and not (np.isfinite(value) and value <= limit)):
+                        raise ValueError(f"{metric} impossível: {value:.4g}"
+                                         f" > {limit:.4g} (prever a média)")
+                    break
+                except Exception:                      # noqa: BLE001
+                    # falhas transitórias (ver D18): uma nova tentativa
+                    if attempt == 2:
+                        raise
+                    print(f"  [{model_name}] config {i}: falhou, nova "
+                          "tentativa", flush=True)
             folds_df = pd.DataFrame(fold_rows)
             means = folds_df.drop(columns=["fold"]).mean()
             row.update({k: float(v) for k, v in means.items()})
