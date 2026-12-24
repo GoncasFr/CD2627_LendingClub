@@ -43,17 +43,29 @@ from lendingclub.evaluation import SELECTION  # noqa: E402
 TARGET = {"regressao": "int_rate", "classificacao": "target_class"}
 
 
-def test_table(out_dir, task, cv_table) -> pd.DataFrame:
-    """Métricas no teste (teste_resumo) + IC da métrica de seleção + VC."""
+def test_table(out_dir, task, cv_table, preds) -> pd.DataFrame:
+    """Métricas no teste (teste_resumo) + IC da métrica de seleção + VC.
+
+    Classificação: macro e micro de precisão, sensibilidade, F1 e AUC
+    (enunciado). Com uma só classe por empréstimo, a precisão, a
+    sensibilidade e o F1 micro são iguais à exatidão (cada erro é ao mesmo
+    tempo um falso positivo de uma classe e um falso negativo de outra).
+    A AUC micro calcula-se aqui, a partir das probabilidades gravadas.
+    """
     metric, _ = SELECTION[task]
     resumo = pd.read_csv(out_dir / "teste_resumo.csv").drop_duplicates(
         "modelo", keep="last").set_index("modelo")
     keep = ([c for c in ("mae", "rmse", "r2") if c in resumo]
             if task == "regression" else
-            ["f1_macro", "f1_micro", "precision_macro", "recall_macro",
-             "auc_macro", "accuracy", "recall_c0", "recall_c1", "recall_c2",
-             "precision_c1", "precision_c2"])
+            ["f1_macro", "f1_micro", "precision_macro", "precision_micro",
+             "recall_macro", "recall_micro", "auc_macro", "accuracy",
+             "recall_c0", "recall_c1", "recall_c2", "precision_c1",
+             "precision_c2"])
     t = resumo[keep + ["fit_s", "predict_s"]].copy()
+    if task == "classification" and "auc_micro" not in t:
+        t.insert(t.columns.get_loc("auc_macro") + 1, "auc_micro", pd.Series(
+            {m: R.auc_micro(p["real"], R.model_output(task, p))
+             for m, p in preds.items()}))
     cv = cv_table.set_index("modelo")
     t[f"{metric}_ic_inf"] = resumo[f"{metric}_ic_inf"]
     t[f"{metric}_ic_sup"] = resumo[f"{metric}_ic_sup"]
@@ -114,7 +126,7 @@ def main() -> None:
               f"{chosen[tarefa]}")
 
         # teste: métricas + IC
-        t = test_table(out_dir, task, cv)
+        t = test_table(out_dir, task, cv, preds)
         t.round(4).to_csv(tab / f"{tarefa}_teste.csv", index=False)
         summaries[tarefa] = pd.DataFrame({
             "modelo": t["modelo"], "valor": t[metric],

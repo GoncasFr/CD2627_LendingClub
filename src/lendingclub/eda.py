@@ -113,8 +113,10 @@ class FigureSaver:
     def save(self, fig, name: str) -> Path:
         png = self.out_dir / f"{name}.png"
         fig.savefig(png, bbox_inches="tight", facecolor="white")
+        # sem data de criação no PDF: a mesma figura dá sempre o mesmo
+        # ficheiro (o git só mostra alterações quando o conteúdo muda)
         fig.savefig(self.out_dir / f"{name}.pdf", bbox_inches="tight",
-                    facecolor="white")
+                    facecolor="white", metadata={"CreationDate": None})
         plt.close(fig)
         return png
 

@@ -81,6 +81,9 @@ def classification_metrics(y_true, proba: np.ndarray,
         out.update({f"precision_c{c}": p[i], f"recall_c{c}": r[i],
                     f"f1_c{c}": f[i]})
     out["auc_macro"] = _auc_ovr(y_true, proba, labels)
+    onehot = (y_true[:, None] == labels[None, :]).astype(int)
+    out["auc_micro"] = (float(roc_auc_score(onehot.ravel(), proba.ravel()))
+                        if 0 < onehot.sum() < onehot.size else float("nan"))
     return out
 
 

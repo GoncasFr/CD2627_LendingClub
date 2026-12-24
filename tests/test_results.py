@@ -61,3 +61,26 @@ def test_comparacoes_emparelhadas():
     row = c.iloc[0]
     assert row["modelo"] == "mau" and row["diferenca"] > 0
     assert row["significativo_5pct"]
+
+
+def test_auc_micro_igual_a_definicao_multirrotulo():
+    from sklearn.metrics import roc_auc_score
+    rng = np.random.default_rng(0)
+    y = rng.integers(0, 3, 500)
+    p = rng.dirichlet(np.ones(3), 500)
+    onehot = np.eye(3)[y]
+    assert R.auc_micro(y, p) == pytest.approx(
+        roc_auc_score(onehot, p, average="micro"))
+
+
+def test_vc_folds_comuns_tem_media_e_desvio():
+    cv = pd.DataFrame({
+        "model": ["a", "b"], "status": ["ok", "ok"], "rmse": [2.0, 3.0],
+        "mae": [1.0, 2.0], "r2": [0.5, 0.4], "folds": ["1,2,3", "2,3"],
+        "rmse_por_fold": ["1,2,3", "2,4"], "params": ["{}", "{}"]})
+    out = R.cv_common_folds(cv, "regression").set_index("modelo")
+    assert out.loc["a", "rmse_vc_folds_comuns"] == pytest.approx(2.5)
+    assert out.loc["a", "rmse_dp_folds_comuns"] == pytest.approx(0.5)
+    assert out.loc["a", "rmse_dp_folds_proprios"] == pytest.approx(
+        np.std([1, 2, 3]))
+    assert out.loc["b", "mae_vc_folds_proprios"] == 2.0

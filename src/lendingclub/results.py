@@ -87,6 +87,21 @@ def model_output(task: str, pred: pd.DataFrame) -> np.ndarray:
 # 1. Escolha pela validação cruzada em folds comuns
 # ---------------------------------------------------------------------------
 
+CV_OTHER_METRICS = {
+    "regression": ["mae", "r2"],
+    "classification": ["accuracy", "precision_macro", "recall_macro",
+                       "f1_micro", "auc_macro"],
+}
+
+
+def auc_micro(y_true, proba: np.ndarray, labels=LABELS) -> float:
+    """AUC micro: junta os pares (empréstimo, classe) de todas as classes
+    numa só curva ROC (indicador 1 se o empréstimo é dessa classe)."""
+    y_true = np.asarray(y_true)
+    onehot = (y_true[:, None] == np.asarray(labels)[None, :]).astype(int)
+    return float(roc_auc_score(onehot.ravel(), np.asarray(proba).ravel()))
+
+
 def cv_common_folds(cv: pd.DataFrame, task: str) -> pd.DataFrame:
     """Melhor configuração de cada modelo e a sua métrica em folds comuns.
 
@@ -104,15 +119,27 @@ def cv_common_folds(cv: pd.DataFrame, task: str) -> pd.DataFrame:
         vals = [float(v) for v in str(row[f"{metric}_por_fold"]).split(",")]
         per_fold[model] = dict(zip(folds, vals))
     common = sorted(set.intersection(*(set(d) for d in per_fold.values())))
+    # outras métricas (média nos folds do próprio modelo; só a de seleção
+    # tem o valor de cada fold gravado)
+    others = [c for c in (CV_OTHER_METRICS[task]) if c in best.columns]
     rows = []
     for model in _ordered(best.index):
         d = per_fold[model]
+        own = np.array(list(d.values()))
+        com = np.array([d[f] for f in common])
         rows.append({"modelo": model,
                      f"{metric}_vc_folds_proprios": best.loc[model, metric],
+                     # desvio-padrão entre folds (ddof=0, como em
+                     # evaluation.evaluate_cv): variação ao longo do tempo
+                     f"{metric}_dp_folds_proprios": float(own.std()),
                      "folds_proprios": best.loc[model, "folds"],
-                     f"{metric}_vc_folds_comuns":
-                         float(np.mean([d[f] for f in common])),
+                     f"{metric}_por_fold": best.loc[model,
+                                                    f"{metric}_por_fold"],
+                     f"{metric}_vc_folds_comuns": float(com.mean()),
+                     f"{metric}_dp_folds_comuns": float(com.std()),
                      "folds_comuns": ",".join(map(str, common)),
+                     **{f"{c}_vc_folds_proprios": best.loc[model, c]
+                        for c in others},
                      "params": best.loc[model, "params"]})
     out = pd.DataFrame(rows)
     col = f"{metric}_vc_folds_comuns"
