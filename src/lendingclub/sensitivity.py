@@ -11,6 +11,7 @@ correr. Nenhuma muda os modelos finais nem usa o teste para escolher.
   D  validação cruzada com o treino completo (a amostra de 300 mil chega?)
   E  pesquisa 3× maior                       (20 configurações chegam?)
   H  clustering com todos os mutuários       (a amostra de 100 mil chega?)
+  I  rótulos observáveis na data do treino   (o estado de 2019 enviesa? D21)
 
 Todas gravam linha a linha (ResultsLog com chave): se a corrida parar,
 volta a correr-se o mesmo comando e cada experiência continua onde ficou.
@@ -576,6 +577,96 @@ def mark_suspects(out: Path, max_rmse: float) -> Dict[str, int]:
     return todo
 
 
+# ---------------------------------------------------------------------------
+# I. Rótulos observáveis na data do treino (D21)
+# ---------------------------------------------------------------------------
+
+I_MODELS = ["logistica", "hgb"]
+
+
+def exp_i(ctx: Context) -> None:
+    """Treino com o estado de cada empréstimo a 1/1/2017 (não o de 2019).
+
+    1. Valida a regra de reconstrução na própria fotografia (abril de 2019
+       como data de observação); se falhar o critério da D21, pára aqui.
+    2. Reconstrói o estado dos empréstimos de treino (2013-2016) no fim de
+       2016 e treina a logística e o HGB com os hiperparâmetros da corrida
+       principal (sem nova afinação); avalia no MESMO teste.
+    """
+    from .config import StudyDates
+    from .label_availability import (LabelAsOf, attach_last_payment,
+                                     read_last_payment, rule_accepted,
+                                     validate_rule)
+    dates = StudyDates()
+    last = read_last_payment(ctx.paths)
+    cols = ["id", "issue_d", "loan_status"]
+    # todos os empréstimos emitidos (sem amostrar, mesmo no piloto: são só
+    # 3 colunas e cada id do treino da classificação tem de ser encontrado)
+    allr = pd.concat([pd.read_parquet(
+        ctx.paths.processed_dir / f"regressao_{p}.parquet", columns=cols)
+        for p in ("treino", "teste")], ignore_index=True)
+    allr = attach_last_payment(allr, last)
+    print(f"  last_pymnt_d encontrado em "
+          f"{100 * allr['last_pymnt_d'].notna().mean():.1f}% dos empréstimos",
+          flush=True)
+
+    # 1. validação na fotografia
+    snapshot_as_of = dates.snapshot_month + pd.DateOffset(months=1)
+    val = validate_rule(allr, snapshot_as_of)
+    val.round(2).to_csv(ctx.out / "I_validacao_regra.csv", index=False)
+    ok, rates = rule_accepted(val)
+    print("  validação da regra na fotografia (% por estado real):\n"
+          + val.round(1).to_string(index=False), flush=True)
+    print(f"  critério D21: Charged Off/Default -> Default "
+          f"{100 * rates['Charged Off / Default']:.1f}% (mín. 95%); "
+          f"Late -> At risk {100 * rates['Late']:.1f}% (mín. 80%): "
+          f"{'ACEITE' if ok else 'REJEITADA'}", flush=True)
+    if not ok:
+        print("  Regra rejeitada: a análise I pára aqui (D21).", flush=True)
+        return
+
+    # 2. estado a 1/1/2017 dos empréstimos de treino
+    as_of = dates.classification_test_start
+    allr["classe_a_data"] = LabelAsOf(as_of).status(allr)
+    lab = allr.assign(id=pd.to_numeric(allr["id"], errors="coerce")
+                      .astype("Int64")).set_index("id")["classe_a_data"]
+    train = load(ctx, "classificacao", "treino")
+    test = load(ctx, "classificacao", "teste")
+    key = pd.to_numeric(train["id"], errors="coerce").astype("Int64")
+    y_t = key.map(lab)
+    tri = train[y_t.notna().to_numpy()].copy()
+    tri["target_class"] = y_t[y_t.notna()].astype(int).to_numpy()
+    tri = tri.sort_values("issue_d", kind="stable").reset_index(drop=True)
+    rows = []
+    for name, d in (("principal (estado em 2019)", train),
+                    ("análise I (estado no fim de 2016)", tri)):
+        p = np.bincount(d["target_class"].astype(int), minlength=3) / len(d)
+        rows.append({"desenho": name, "n": len(d),
+                     "pct_good": 100 * p[0], "pct_at_risk": 100 * p[1],
+                     "pct_default": 100 * p[2],
+                     "emitidos_ate": str(d["issue_d"].max().date())})
+    props = pd.DataFrame(rows)
+    props.round(3).to_csv(ctx.out / "I_rotulos_treino.csv", index=False)
+    print("  rótulos de treino:\n" + props.round(2).to_string(index=False),
+          flush=True)
+    # por ano de emissão: quanto de cada vintage já estava resolvido
+    by_year = (tri.groupby(tri["issue_d"].dt.year)["target_class"]
+               .value_counts(normalize=False).unstack(fill_value=0))
+    by_year["n_principal"] = train.groupby(train["issue_d"].dt.year).size()
+    by_year.to_csv(ctx.out / "I_rotulos_por_ano.csv")
+
+    Xtr, Xte = preprocess("classificacao", tri, test)
+    ytr, yte = target("classificacao", tri), target("classificacao", test)
+    params = final_params(ctx, "classificacao")
+    log = ctx.log("I_rotulos_a_data")
+    for m in I_MODELS:
+        fit_eval(ctx, log, f"I|{m}", "classificacao",
+                 make("classification", m, params[m]), Xtr, ytr, Xte, yte,
+                 {"tarefa": "classificacao", "modelo": m,
+                  "treino": "estado a " + str(as_of.date()),
+                  "pct_at_risk_treino": 100 * float(np.mean(ytr == 1))})
+
+
 EXPERIMENTS = [("A", "divisão aleatória vs. temporal", exp_a),
                ("B", "Current como Good standing", exp_b),
                ("F", "sementes", exp_f),
@@ -583,4 +674,5 @@ EXPERIMENTS = [("A", "divisão aleatória vs. temporal", exp_a),
                ("C", "curvas de aprendizagem", exp_c),
                ("D", "validação cruzada com o treino completo", exp_d),
                ("E", "pesquisa 3× maior", exp_e),
-               ("H", "clustering com todos os mutuários", exp_h)]
+               ("H", "clustering com todos os mutuários", exp_h),
+               ("I", "rótulos observáveis na data do treino", exp_i)]

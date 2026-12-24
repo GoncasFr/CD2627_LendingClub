@@ -7,3 +7,6 @@ C,os dados chegam,"6/10 curvas planas; fora da regra: HGB (cla.) -2,2%, MLP (cla
 D,a amostra de 300 mil chega para afinar,"perda da configuração escolhida: HGB (reg.) 0,43%; Ridge (reg.) 0,00%; Logística (cla.) 0,00%; HGB (cla.) 1,26%",parcial
 E,20 configurações chegam,"melhoria máxima 0,71% (Floresta); escolha entre famílias igual",confirmada
 H,a amostra de 100 mil chega para o clustering,"k=2: ARI médio 0,992, silhueta 0,141, default dos segmentos a 0,25 p.p. da amostra",confirmada
+I1,"com o estado no fim de 2016, o treino fica mais parecido com o teste","At risk no treino 0,97% -> 5,81% (n 1 036 660 -> 410 124)",confirmada
+I2,a ordenação do risco não depende do desenho dos rótulos,"AUC bom vs. mau: logística -0,018; HGB +0,009",parcial
+I3,rótulos gerados como os do teste melhoram as decisões,"F1 macro: logística +0,018; HGB +0,006",confirmada

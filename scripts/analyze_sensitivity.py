@@ -85,6 +85,18 @@ def main() -> None:
     t.to_csv(out / "H_clustering.csv", index=False)
     verdicts.append(v)
 
+    # I (D21): opcional, só se já correu (run_sensitivity.py --so I)
+    data_i = S.load_i(sens)
+    if data_i is not None:
+        data_i["validacao"].to_csv(out / "I_validacao_regra.csv", index=False)
+        data_i["rotulos"] is not None and data_i["rotulos"].to_csv(
+            out / "I_rotulos_treino.csv", index=False)
+        t, vs = S.analyse_i(data_i, ref)
+        t.to_csv(out / "I_metricas.csv", index=False)
+        verdicts.extend(vs)
+    else:
+        print("(Análise I ainda não correu: python scripts/run_sensitivity.py --so I)")
+
     # Diagnóstico: folds incoerentes nas pesquisas (só se reporta)
     diag = pd.concat([S.fold_outliers(log).assign(tarefa=tarefa)
                       for tarefa, log in logs.items()], ignore_index=True)
@@ -94,7 +106,7 @@ def main() -> None:
     vt.to_csv(out / "veredictos.csv", index=False)
     pd.set_option("display.width", 200)
     pd.set_option("display.max_colwidth", 120)
-    print("\nVeredictos (regras da D17):")
+    print("\nVeredictos (regras da D17 e da D21):")
     for r in vt.itertuples():
         print(f"  {r.exp}. {r.suposicao}: {r.veredicto.upper()}\n"
               f"     {r.resultado}")

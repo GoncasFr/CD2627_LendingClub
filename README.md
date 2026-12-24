@@ -42,6 +42,7 @@ Fases 1 a 3 (Discovery, preparação de dados e planeamento de modelos); a
 │   │   ├── complementary.py  coorte madura, mudança de proporções, equidade
 │   │   ├── sensitivity.py    análises de sensibilidade (D17)
 │   │   ├── sensitivity_report.py  veredictos e figuras das análises de sensibilidade
+│   │   ├── label_availability.py  estado de cada empréstimo numa data anterior (análise I, D21)
 │   │   ├── deployment.py     previsão para empréstimos novos, fichas técnicas, retreino
 │   │   ├── monitoring.py     deriva (PSI), desempenho e regras de monitorização
 │   │   └── models/
@@ -118,8 +119,8 @@ rede neuronal é saltada.
 | 9 | `python scripts/analyze_results.py` | Comparação dos modelos, bom vs. mau, erros por grau, importância | 10–20 min |
 | 10 | `python scripts/run_clustering.py --k-mutuarios 2 --k-estados 3` | Clustering de mutuários e de estados (ver D13) | 10–20 min |
 | 11 | `python scripts/run_complementary.py` | Coorte madura, mudança de proporções, equidade | < 15 min |
-| 12 | `python scripts/run_sensitivity.py` (primeiro com `--piloto`) | Análises de sensibilidade às suposições do desenho (D17) | 6–10 h |
-| 13 | `python scripts/analyze_sensitivity.py` | Veredicto de cada hipótese da D17, tabelas e figuras S1–S4 | segundos |
+| 12 | `python scripts/run_sensitivity.py` (primeiro com `--piloto`) | Análises de sensibilidade às suposições do desenho (D17; a I, rótulos observáveis na data do treino, é a D21) | 6–10 h (a I sozinha, `--so I`: ~30 min) |
+| 13 | `python scripts/analyze_sensitivity.py` | Veredicto de cada hipótese da D17 e da D21, tabelas e figuras S1–S4 | segundos |
 | 14 | `jupyter lab notebooks/02_modelacao.ipynb` | Notebook da Parte 2 (lê os resultados gravados; não treina) | < 1 min |
 | 15 | `python scripts/run_deployment.py` | Fase 6: fichas técnicas, pacotes dos modelos (zip), teste de carregamento, monitorização | 2–5 min |
 | 16 | `jupyter lab notebooks/03_operacionalizacao.ipynb` | Notebook da Fase 6 (plano de implementação, previsão ao vivo, monitorização) | < 1 min |

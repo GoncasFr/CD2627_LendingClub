@@ -3,7 +3,7 @@ from lendingclub import sensitivity as S
 
 def test_ordem_e_codigos_das_experiencias():
     assert [c for c, _, _ in S.EXPERIMENTS] == ["A", "B", "F", "G", "C",
-                                                "D", "E", "H"]
+                                                "D", "E", "H", "I"]
 
 
 def test_piloto_e_pequeno():

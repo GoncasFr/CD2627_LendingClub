@@ -76,6 +76,11 @@ def _num(x: float, d: int = 4) -> str:
     return f"{x:.{d}f}".replace(".", ",")
 
 
+def _int(x: float) -> str:
+    """Inteiro com espaço a separar os milhares (ex.: 1 036 660)."""
+    return f"{int(x):,}".replace(",", " ")
+
+
 def rel_improvement(new: float, old: float, higher_better: bool) -> float:
     """Melhoria relativa de `new` face a `old` (positiva = melhor)."""
     return (new - old) / abs(old) if higher_better else (old - new) / abs(old)
@@ -540,6 +545,81 @@ def analyse_h(h: Dict[str, pd.DataFrame], ref: Dict[str, pd.DataFrame]):
 # ---------------------------------------------------------------------------
 # Diagnóstico: folds incoerentes (corrupção silenciosa)
 # ---------------------------------------------------------------------------
+
+# ---------------------------------------------------------------------------
+# I. Rótulos observáveis na data do treino (D21)
+# ---------------------------------------------------------------------------
+
+I_AUC_TOL = 0.01          # I2: a AUC bom vs. mau muda menos de 0,01
+I_METRICS = ["f1_macro", "auc_mau", "auc_macro", "accuracy", "recall_c0",
+             "recall_c1", "recall_c2"]
+
+
+def load_i(sens_dir: Path) -> Optional[Dict[str, pd.DataFrame]]:
+    """Resultados da análise I, se já correu (é opcional)."""
+    d = Path(sens_dir)
+    files = {"validacao": "I_validacao_regra", "rotulos": "I_rotulos_treino",
+             "modelos": "I_rotulos_a_data"}
+    if not (d / f"{files['validacao']}.csv").exists():
+        return None
+    out = {}
+    for k, n in files.items():
+        f = d / f"{n}.csv"
+        out[k] = (read_ok(f) if k == "modelos" else pd.read_csv(f)) \
+            if f.exists() else None
+    return out
+
+
+def analyse_i(i: Dict[str, pd.DataFrame], ref: Dict[str, pd.DataFrame]):
+    """Veredictos I1-I3 (D21). Se a regra foi rejeitada, não há modelos."""
+    if i["modelos"] is None or i["rotulos"] is None:
+        res = "regra de reconstrução rejeitada na validação (ver I_validacao_regra)"
+        return pd.DataFrame(), [{"exp": f"I{k}", "suposicao": s,
+                                 "resultado": res, "veredicto": "não testada"}
+                                for k, s in I_HYPOTHESES.items()]
+    rows = []
+    for _, r in i["modelos"].iterrows():
+        m = r["modelo"]
+        for met in I_METRICS:
+            main = (ref["bom_vs_mau"].loc[m, "auc_mau"] if met == "auc_mau"
+                    else ref["classificacao"].loc[m, met])
+            rows.append({"modelo": m, "metrica": met, "estado_2019": main,
+                         "estado_fim_2016": float(r[met]),
+                         "diferenca": float(r[met]) - main})
+    t = pd.DataFrame(rows)
+    rot = i["rotulos"].set_index("desenho")
+    ar_main, ar_i = rot["pct_at_risk"].iloc[0], rot["pct_at_risk"].iloc[1]
+    au = t[t["metrica"] == "auc_mau"].set_index("modelo")["diferenca"]
+    f1 = t[t["metrica"] == "f1_macro"].set_index("modelo")["diferenca"]
+
+    def fmt(d: pd.Series, digits: int = 3) -> str:
+        return "; ".join(f"{MODEL_NAME.get(m, m)} {'+' if v > 0 else ''}"
+                         f"{_num(v, digits)}" for m, v in d.items())
+
+    n_main, n_i = rot["n"].iloc[0], rot["n"].iloc[1]
+    out = [
+        {"exp": "I1", "suposicao": I_HYPOTHESES[1],
+         "resultado": (f"At risk no treino {_num(ar_main, 2)}% -> "
+                       f"{_num(ar_i, 2)}% (n {_int(n_main)} -> "
+                       f"{_int(n_i)})"),
+         "veredicto": _verdict([ar_i > ar_main])},
+        {"exp": "I2", "suposicao": I_HYPOTHESES[2],
+         "resultado": f"AUC bom vs. mau: {fmt(au)}",
+         "veredicto": _verdict(list(au.abs() < I_AUC_TOL))},
+        {"exp": "I3", "suposicao": I_HYPOTHESES[3],
+         "resultado": f"F1 macro: {fmt(f1)}",
+         "veredicto": _verdict(list(f1 > 0))},
+    ]
+    return t, out
+
+
+I_HYPOTHESES = {
+    1: "com o estado no fim de 2016, o treino fica mais parecido com o teste",
+    2: "a ordenação do risco não depende do desenho dos rótulos",
+    3: "rótulos gerados como os do teste melhoram as decisões",
+}
+MODEL_NAME = {"logistica": "logística", "hgb": "HGB"}
+
 
 def fold_outliers(log: pd.DataFrame, tol: float = 0.10) -> pd.DataFrame:
     """Linhas com um fold muito fora do padrão do próprio modelo.
