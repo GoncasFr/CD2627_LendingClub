@@ -6,21 +6,26 @@ build-backend = "setuptools.build_meta"
 name = "lendingclub"
 version = "0.4.0"
 description = "Projeto de Ciência de Dados (UMa 2026/27): risco de crédito e taxa de juro na LendingClub"
-requires-python = ">=3.10"
+# Versões fixas = as do ambiente em que o projeto correu (Linux Mint,
+# Python 3.12.3). Garantem que os resultados se reproduzem e que os modelos
+# gravados (joblib) abrem: um scikit-learn diferente pode não os ler.
+# O PyTorch instala-se à parte (depende da placa gráfica; ver README):
+# versão usada 2.11.0+cu128.
+requires-python = ">=3.11"
 dependencies = [
-    "numpy",
-    "pandas",
-    "pyarrow",
-    "scikit-learn",
-    "scipy",
-    "matplotlib",
-    "seaborn",
-    "umap-learn",
+    "numpy==2.5.4",
+    "pandas==3.0.6",
+    "pyarrow==26.0.1",
+    "scikit-learn==1.9.1",
+    "scipy==1.18.1",
+    "matplotlib==3.11.2",
+    "seaborn==0.13.2",
+    "umap-learn==0.5.12",
 ]
 
 [project.optional-dependencies]
-dev = ["pytest", "jupyter"]
-dashboard = ["streamlit"]
+dev = ["pytest==9.2.0", "jupyter==1.1.1"]
+dashboard = ["streamlit==1.69.0"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

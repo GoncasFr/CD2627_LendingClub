@@ -6,7 +6,7 @@
 
 Projeto organizado segundo o *Data Analytics Lifecycle*. A **Parte 1** cobre as
 Fases 1 a 3 (Discovery, preparação de dados e planeamento de modelos); a
-**Parte 2** cobrirá as Fases 4 a 6 (modelação, avaliação e operacionalização).
+**Parte 2** cobre as Fases 4 a 6 (modelação, avaliação e operacionalização).
 
 ---
 
@@ -63,8 +63,9 @@ Fases 1 a 3 (Discovery, preparação de dados e planeamento de modelos); a
 │   ├── tables/               tabelas de evidência (elegibilidade, exclusões, ...)
 │   └── models/               resultados da Parte 2 (modelos .joblib não versionados)
 ├── r_scripts/                trabalho em R da entrega intercalar
+├── docs/decisoes.md          registo de decisões metodológicas (D0–D21)
 ├── reports/                  relatório em LaTeX
-└── datasets/                 dados (NÃO versionados: ver secção 3)
+└── datasets/                 dados (NÃO versionados; instruções em datasets/README.md)
 ```
 
 ## 3. Dados (descarregar à parte)
@@ -77,9 +78,14 @@ Os dados não estão no GitHub (cerca de 3,3 GB). Descarregar do Kaggle:
    - `datasets/accepted_2007_to_2018Q4.csv`
    - `datasets/rejected_2007_to_2018Q4.csv`
 
+Instruções completas, com o tamanho de cada ficheiro e uma verificação, em
+[`datasets/README.md`](datasets/README.md).
+
 ## 4. Instalação
 
-Requer Python 3.10 ou superior.
+Requer Python 3.11 ou superior (testado com 3.12.3 em Linux Mint). As
+versões das bibliotecas estão fixadas no `pyproject.toml`: são as do
+ambiente em que os resultados foram obtidos.
 
 ```bash
 python3 -m venv .venv
@@ -143,4 +149,7 @@ Testes automáticos: `pytest` (a partir da raiz do projeto).
 - **Elegibilidade por momento de previsão:** grau, sub-grau, prestação e verificação de rendimento proibidos na regressão; 37 colunas de *leakage* excluídas das duas tarefas.
 - **Transformações aprendidas só no treino**, dentro de pipelines scikit-learn.
 
-A justificação completa de cada decisão está no notebook.
+A justificação completa de cada decisão está nos notebooks e no registo de
+decisões [`docs/decisoes.md`](docs/decisoes.md) (D0–D21: decisão, evidência,
+alternativas rejeitadas e, nas análises de sensibilidade, as hipóteses
+registadas antes de correr).

@@ -1,7 +1,10 @@
-# Bloquear estritamente os ficheiros pesados (> 100 MB)
-datasets/accepted_2007_to_2018Q4.csv
-datasets/rejected_2007_to_2018Q4.csv
-datasets/test_held_out.csv
+# Dados: nenhum CSV da pasta datasets/ entra no repositório (os originais
+# têm 3,3 GB; ver datasets/README.md). Só o README.md dessa pasta é versionado.
+datasets/*.csv
+datasets/*.csv.gz
+
+# Lista de pacotes do ambiente local (pip freeze), só para consulta
+requisitos_atuais.txt
 
 # Ambiente virtual e IDEs
 .venv/
@@ -22,7 +25,6 @@ reports/*.fdb_latexmk
 # Sistema Operativo
 .DS_Store
 Thumbs.db
-/docs
 
 # Dados processados (grandes, geram-se com scripts/build_datasets.py)
 datasets/processed/
