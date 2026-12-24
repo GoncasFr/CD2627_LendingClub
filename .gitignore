@@ -38,3 +38,7 @@ outputs/models/**/*.joblib
 outputs/models/**/*.parquet
 outputs/models/registo_*.txt
 /outputs/tables/sensibilidade_piloto
+
+# Fase 6: pacotes dos modelos (grandes; entregues à parte) e candidatos do dashboard
+outputs/deployment/
+outputs/models/candidatos/

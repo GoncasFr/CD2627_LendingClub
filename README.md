@@ -42,15 +42,19 @@ Fases 1 a 3 (Discovery, preparação de dados e planeamento de modelos); a
 │   │   ├── complementary.py  coorte madura, mudança de proporções, equidade
 │   │   ├── sensitivity.py    análises de sensibilidade (D17)
 │   │   ├── sensitivity_report.py  veredictos e figuras das análises de sensibilidade
+│   │   ├── deployment.py     previsão para empréstimos novos, fichas técnicas, retreino
+│   │   ├── monitoring.py     deriva (PSI), desempenho e regras de monitorização
 │   │   └── models/
 │   │       ├── knn.py        kNN de raiz em NumPy (árvore k-d e pesquisa por blocos)
 │   │       ├── torch_mlp.py  rede neuronal (MLP) em PyTorch
 │   │       └── registry.py   modelos e espaços de hiperparâmetros
 │   └── profiling.py          auditoria dos ficheiros brutos
 ├── scripts/                  passos pesados, corridos uma vez
+├── app/dashboard.py          dashboard (Streamlit): prever, explorar, monitorizar, treinar
 ├── notebooks/
 │   ├── 01_preparacao_eda.ipynb   Parte 1: preparação, EDA, hipóteses, features
-│   └── 02_modelacao.ipynb        Parte 2: modelos, avaliação, clustering, análises complementares e de sensibilidade
+│   ├── 02_modelacao.ipynb        Parte 2: modelos, avaliação, clustering, análises complementares e de sensibilidade
+│   └── 03_operacionalizacao.ipynb  Fase 6: plano de implementação, previsão, monitorização, retreino
 ├── tests/                    testes automáticos (pytest)
 ├── outputs/
 │   ├── profiling/            tabelas da auditoria
@@ -80,6 +84,7 @@ Requer Python 3.10 ou superior.
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -e ".[dev]"
+pip install -e ".[dashboard]"      # só para o dashboard (Streamlit)
 ```
 
 O `pip install -e` instala o pacote `lendingclub` em modo editável e todas as
@@ -116,6 +121,9 @@ rede neuronal é saltada.
 | 12 | `python scripts/run_sensitivity.py` (primeiro com `--piloto`) | Análises de sensibilidade às suposições do desenho (D17) | 6–10 h |
 | 13 | `python scripts/analyze_sensitivity.py` | Veredicto de cada hipótese da D17, tabelas e figuras S1–S4 | segundos |
 | 14 | `jupyter lab notebooks/02_modelacao.ipynb` | Notebook da Parte 2 (lê os resultados gravados; não treina) | < 1 min |
+| 15 | `python scripts/run_deployment.py` | Fase 6: fichas técnicas, pacotes dos modelos (zip), teste de carregamento, monitorização | 2–5 min |
+| 16 | `jupyter lab notebooks/03_operacionalizacao.ipynb` | Notebook da Fase 6 (plano de implementação, previsão ao vivo, monitorização) | < 1 min |
+| 17 | `streamlit run app/dashboard.py` | Dashboard (opcional; `pip install -e ".[dashboard]"` da primeira vez) | abre no navegador |
 
 Os passos 8 e 12 podem ser interrompidos e retomados: volta a correr o mesmo
 comando e continua onde parou (cada configuração e cada modelo final ficam

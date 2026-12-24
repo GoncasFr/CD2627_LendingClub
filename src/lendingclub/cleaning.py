@@ -103,14 +103,24 @@ class DeterministicCleaner:
             "Removidos 'Does not meet the credit policy' (aprovados fora da "
             "política de crédito normal)",
         )
+        return self.apply_value_rules(df)
+
+    def apply_value_rules(self, df: pd.DataFrame) -> pd.DataFrame:
+        """Só as regras de valor (sentinelas -> omisso), sem filtrar linhas.
+
+        É a parte da limpeza que também se aplica a um empréstimo novo na
+        produção (deployment.LoanScorer): as mesmas regras, pela mesma
+        ordem, para os dados chegarem ao modelo como no treino.
+        """
         df = df.copy()
         log, name = self.replacements, "accepted"
-
-        _to_nan(df, "dti", (df["dti"] < 0) | (df["dti"] == 999),
-                "dti negativo ou 999 = sentinela -> omisso", log, name)
-        _to_nan(df, "annual_inc", df["annual_inc"] == 0,
-                "rendimento anual 0 -> omisso (torna rácios indefinidos)",
-                log, name)
+        if "dti" in df.columns:
+            _to_nan(df, "dti", (df["dti"] < 0) | (df["dti"] == 999),
+                    "dti negativo ou 999 = sentinela -> omisso", log, name)
+        if "annual_inc" in df.columns:
+            _to_nan(df, "annual_inc", df["annual_inc"] == 0,
+                    "rendimento anual 0 -> omisso (torna rácios indefinidos)",
+                    log, name)
         for col, (values, rule) in self.ACCEPTED_SENTINELS.items():
             if col in df.columns:
                 _to_nan(df, col, df[col].isin(values), rule, log, name)

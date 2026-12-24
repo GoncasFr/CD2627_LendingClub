@@ -1,0 +1,10 @@
+o_que,como,quando,atencao,acao_se,resposta
+Qualidade dos dados,% de pedidos recusados pela validação; % de omissos por variável,diário,omissos > 2× os do treino,variável obrigatória em falta ou > 5× os omissos,"verificar a fonte (bureau, formulário) antes de usar as previsões"
+Deriva das entradas,"PSI das 10 variáveis mais importantes face ao treino; não contam as que já dão PSI ≥ 0,25 nos últimos 4 trimestres do próprio treino (PSI não fiável)",mensal,"PSI ≥ 0,10","PSI ≥ 0,25","perceber a causa (mudança de público, de produto ou de política); retreinar se persistir 2 meses"
+Deriva de preço,média de |taxa cobrada − taxa da grelha de referência do mesmo sub-grau| (grelha do último mês do treino),mensal (conhece-se na emissão),"≥ 0,25 p.p.","≥ 0,50 p.p.",confirmar a mudança de grelha com a área comercial; a taxa deixou de significar o mesmo risco: avaliar o impacto e retreinar
+Deriva das previsões,PSI da taxa prevista / do p_mau face ao treino,mensal,"PSI ≥ 0,10","PSI ≥ 0,25",rever limiares de decisão; recalibrar
+Regressão: viés,média de (taxa prevista − real) dos empréstimos precificados (negativo = subestima),semanal (a taxa real conhece-se logo),"|viés| ≥ 0,25 p.p.","|viés| ≥ 0,50 p.p.",retreinar com os últimos 12–24 meses
+Regressão: erro,RMSE face à linha de base,mensal,+5%,+10%,retreinar; rever as variáveis com maior PSI
+Classificação: ordenação do risco,"AUC bom vs. mau por coorte de emissão, com a mesma idade",trimestral,"−0,02 face à linha de base","−0,05",retreinar com coortes recentes já resolvidas
+Classificação: calibração,"rácio taxa de maus observada / p_mau médio, por coorte com a mesma idade, face à linha de base",trimestral,variação do rácio ≥ 20%,≥ 40%,recalibrar (ex.: regressão isotónica nos dados recentes) antes de mexer nos limiares
+Equidade,taxa de falsos alarmes nos bons por habitação e por região,trimestral,diferença ≥ 10 p.p.,diferença ≥ 15 p.p.,rever limiares por grupo com a área de risco e o jurídico

@@ -1,0 +1,243 @@
+{
+  "modelo": "logistica",
+  "tarefa": "classificacao",
+  "alvo": "desfecho em 3 classes: 0 Good standing, 1 At risk, 2 Default; p_mau = p_1 + p_2",
+  "momento_da_previsao": "Concessão: depois da precificação (grau, sub-grau, taxa e prestação conhecidos) e antes do financiamento.",
+  "hiperparametros": {
+    "C": 7.409352260173368,
+    "class_weight": "balanced"
+  },
+  "treino": {
+    "n": 1036660,
+    "de": "2013-01",
+    "ate": "2016-12"
+  },
+  "teste": {
+    "n": 249789,
+    "de": "2017-01",
+    "ate": "2018-12"
+  },
+  "metricas_teste": {
+    "accuracy": 0.5084731513397307,
+    "precision_macro": 0.4263130281273469,
+    "recall_macro": 0.4467657430281033,
+    "f1_macro": 0.3906610606342869,
+    "precision_micro": 0.5084731513397307,
+    "recall_micro": 0.5084731513397307,
+    "f1_micro": 0.5084731513397307,
+    "precision_c0": 0.8275687775290634,
+    "recall_c0": 0.5808070001576612,
+    "f1_c0": 0.6825703007904393,
+    "precision_c1": 0.1431825066475188,
+    "recall_c1": 0.5284472049689442,
+    "f1_c1": 0.2253158075935064,
+    "precision_c2": 0.3081878002054585,
+    "recall_c2": 0.2310430239577045,
+    "f1_c2": 0.264097073518915,
+    "auc_macro": 0.6587052694926188
+  },
+  "intervalos_95_bootstrap": {
+    "f1_macro": {
+      "valor": 0.3906610606342869,
+      "ic_inf": 0.3885778599650673,
+      "ic_sup": 0.3928270916431722
+    },
+    "f1_micro": {
+      "valor": 0.5084731513397307,
+      "ic_inf": 0.5065655413168715,
+      "ic_sup": 0.5104431139882061
+    },
+    "precision_macro": {
+      "valor": 0.4263130281273469,
+      "ic_inf": 0.4244344311062336,
+      "ic_sup": 0.4283620964033195
+    },
+    "recall_macro": {
+      "valor": 0.4467657430281033,
+      "ic_inf": 0.4440481979179985,
+      "ic_sup": 0.4493333917685935
+    },
+    "auc_macro": {
+      "valor": 0.6587052694926188,
+      "ic_inf": 0.6569100740955632,
+      "ic_sup": 0.6608013740834527
+    },
+    "accuracy": {
+      "valor": 0.5084731513397307,
+      "ic_inf": 0.5065655413168715,
+      "ic_sup": 0.5104431139882061
+    },
+    "recall_c1": {
+      "valor": 0.5284472049689442,
+      "ic_inf": 0.5222223866072745,
+      "ic_sup": 0.5331922227625221
+    },
+    "recall_c2": {
+      "valor": 0.2310430239577045,
+      "ic_inf": 0.227328528005352,
+      "ic_sup": 0.2354236224140675
+    }
+  },
+  "validacao_cruzada": {
+    "metrica": "f1_macro",
+    "media": 0.3871658742790698,
+    "desvio_padrao": 0.0238847228609589,
+    "folds": "1,2,3,4",
+    "linhas_da_amostra": 299999
+  },
+  "metricas_de_referencia": {
+    "auc_bom_vs_mau_teste": 0.6974,
+    "taxa_mau_teste": 0.289,
+    "auc_coorte_madura": 0.7019
+  },
+  "entradas": {
+    "obrigatorias": [
+      "loan_amnt",
+      "term",
+      "annual_inc",
+      "dti",
+      "purpose",
+      "home_ownership",
+      "fico_range_low",
+      "grade",
+      "sub_grade",
+      "int_rate",
+      "installment"
+    ],
+    "opcionais": [
+      "emp_length",
+      "delinq_2yrs",
+      "inq_last_6mths",
+      "open_acc",
+      "total_acc",
+      "pub_rec",
+      "pub_rec_bankruptcies",
+      "mort_acc",
+      "revol_bal",
+      "revol_util",
+      "tot_cur_bal",
+      "tot_hi_cred_lim",
+      "bc_util",
+      "bc_open_to_buy",
+      "mo_sin_old_rev_tl_op",
+      "num_actv_rev_tl",
+      "pct_tl_nvr_dlq",
+      "tax_liens",
+      "collections_12_mths_ex_med",
+      "chargeoff_within_12_mths",
+      "acc_now_delinq",
+      "tot_coll_amt",
+      "mths_since_last_delinq",
+      "mths_since_last_record",
+      "mths_since_last_major_derog",
+      "total_rev_hi_lim",
+      "acc_open_past_24mths",
+      "avg_cur_bal",
+      "delinq_amnt",
+      "mo_sin_old_il_acct",
+      "mo_sin_rcnt_rev_tl_op",
+      "mo_sin_rcnt_tl",
+      "mths_since_recent_bc",
+      "mths_since_recent_bc_dlq",
+      "mths_since_recent_inq",
+      "mths_since_recent_revol_delinq",
+      "num_accts_ever_120_pd",
+      "num_actv_bc_tl",
+      "num_bc_sats",
+      "num_bc_tl",
+      "num_il_tl",
+      "num_op_rev_tl",
+      "num_rev_accts",
+      "num_rev_tl_bal_gt_0",
+      "num_sats",
+      "num_tl_120dpd_2m",
+      "num_tl_30dpd",
+      "num_tl_90g_dpd_24m",
+      "num_tl_op_past_12m",
+      "percent_bc_gt_75",
+      "total_bal_ex_mort",
+      "total_bc_limit",
+      "total_il_high_credit_limit",
+      "application_type",
+      "annual_inc_joint",
+      "dti_joint",
+      "verification_status",
+      "verification_status_joint",
+      "emp_title",
+      "earliest_cr_line",
+      "issue_d"
+    ],
+    "proibidas": [
+      "loan_status",
+      "collection_recovery_fee",
+      "debt_settlement_flag",
+      "debt_settlement_flag_date",
+      "deferral_term",
+      "hardship_amount",
+      "hardship_dpd",
+      "hardship_end_date",
+      "hardship_flag",
+      "hardship_last_payment_amount",
+      "hardship_length",
+      "hardship_loan_status",
+      "hardship_payoff_balance_amount",
+      "hardship_reason",
+      "hardship_start_date",
+      "hardship_status",
+      "hardship_type",
+      "last_credit_pull_d",
+      "last_fico_range_high",
+      "last_fico_range_low",
+      "last_pymnt_amnt",
+      "last_pymnt_d",
+      "next_pymnt_d",
+      "orig_projected_additional_accrued_interest",
+      "out_prncp",
+      "out_prncp_inv",
+      "payment_plan_start_date",
+      "recoveries",
+      "settlement_amount",
+      "settlement_date",
+      "settlement_percentage",
+      "settlement_status",
+      "settlement_term",
+      "total_pymnt",
+      "total_pymnt_inv",
+      "total_rec_int",
+      "total_rec_late_fee",
+      "total_rec_prncp"
+    ]
+  },
+  "pre_processamento": {
+    "features": "FeatureEngineer (rácios e flags determinísticos, ver feature_catalog.csv)",
+    "omissos_de_nunca_ocorreu": [
+      "mths_since_last_delinq",
+      "mths_since_last_record",
+      "mths_since_last_major_derog",
+      "mths_since_recent_bc_dlq",
+      "mths_since_recent_revol_delinq",
+      "mths_since_recent_inq"
+    ],
+    "montantes": "log1p -> mediana -> corte nos quantis 0,5%/99,5% -> padronização",
+    "contagens": "log1p -> mediana -> padronização",
+    "continuas": "mediana -> corte nos quantis -> padronização",
+    "categorias": "omisso = 'Desconhecido' -> one-hot (categorias com < 0,5% agrupadas)",
+    "indicadores_de_omisso": "uma coluna 0/1 por variável numérica com omissos no treino",
+    "aprendido_em": "treino completo da tarefa (gravado em preprocessador.joblib)"
+  },
+  "limites": [
+    "Separa bons de maus com AUC ≈ 0,70 (confirmado na coorte madura), mas quase não distingue At risk de Default.",
+    "As probabilidades estão descalibradas e as proporções das classes mudam com o tempo: recalibrar com dados recentes antes de usar limiares absolutos.",
+    "Treinado só com empréstimos já resolvidos em março de 2019; a exclusão dos Current não é neutra (análise de sensibilidade B).",
+    "Equidade: por região sem diferenças relevantes; os arrendatários bons são marcados como maus mais vezes (efeito da taxa base). Não há atributos protegidos para uma auditoria completa.",
+    "É um apoio à decisão, não uma decisão automática."
+  ],
+  "versoes": {
+    "python": "3.12.3",
+    "numpy": "2.5.4",
+    "pandas": "3.0.6",
+    "scikit-learn": "1.9.1",
+    "joblib": "1.6.0"
+  },
+  "gerado_em": "2026-12-24"
+}

@@ -1,0 +1,9 @@
+periodo,psi_entradas_max,variavel_psi_max,n_atencao_ou_alerta,psi_previsoes,deriva_preco_abs,estado_preco,estado_auc,estado_calibracao,estado_global
+2017Q1,0.034169794793089396,sub_grade_num,0,0.007473364968175222,0.0019271648342715467,estável,estável,estável,estável
+2017Q2,0.03177403775829949,loan_to_revol_limit,0,0.011781271604589857,0.14742730158730175,estável,estável,estável,estável
+2017Q3,0.036399517527375976,loan_amnt,0,0.0301712098503225,0.25101093125919727,atenção,estável,estável,atenção
+2017Q4,0.1035885328067142,fico_range_low,1,0.026653735249697667,0.2957669557836666,atenção,estável,estável,atenção
+2018Q1,0.14817962525501294,fico_range_low,1,0.031115502847636298,0.3374629939003073,atenção,estável,estável,atenção
+2018Q2,0.11867443155063304,fico_range_low,1,0.03913356050153558,0.4224921895920739,atenção,estável,estável,atenção
+2018Q3,0.1289677094790158,fico_range_low,1,0.026233571862956558,0.722671471927163,alerta,estável,estável,alerta
+2018Q4,0.17409281799990478,fico_range_low,2,0.008532603328812047,0.7793022565320672,alerta,atenção,estável,alerta

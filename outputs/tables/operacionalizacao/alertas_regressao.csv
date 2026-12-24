@@ -1,0 +1,5 @@
+periodo,psi_entradas_max,variavel_psi_max,n_atencao_ou_alerta,psi_previsoes,deriva_preco_abs,estado_preco,estado_vies,estado_rmse,estado_global
+2018Q1,0.13384928737567375,percent_bc_gt_75,3,0.03728032226453059,0.0295347845434992,estável,estável,estável,atenção
+2018Q2,0.12907319086932809,percent_bc_gt_75,1,0.023427593647741954,0.1598222861162942,estável,estável,estável,atenção
+2018Q3,0.11301362064348444,percent_bc_gt_75,2,0.052293147502982966,0.7056185936939331,alerta,alerta,alerta,alerta
+2018Q4,0.12632943766827956,bc_open_to_buy,2,0.04635153850608921,0.8140426907142637,alerta,atenção,alerta,alerta

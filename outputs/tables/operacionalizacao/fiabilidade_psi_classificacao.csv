@@ -1,0 +1,12 @@
+variavel,psi_max_treino,fiavel
+int_rate,1.0315670527160814,False
+grade_num,0.040410146155783915,True
+sub_grade_num,0.04848900091242315,True
+term_60,0.009653199179558836,True
+loan_to_revol_limit,0.02416863283293292,True
+loan_amnt,0.025318149717903377,True
+dti_post_loan,0.008925492878274714,True
+mort_acc,0.015145820264015763,True
+fico_range_low,0.004418335875173505,True
+p_mau,0.019104822171030596,True
+home_ownership,0.003201366050812663,True

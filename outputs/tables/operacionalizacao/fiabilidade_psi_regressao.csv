@@ -1,0 +1,12 @@
+variavel,psi_max_treino,fiavel
+term_60,0.006600499579310117,True
+fico_range_low,0.09498503068832073,True
+dti_joint,0.008747405571567836,True
+percent_bc_gt_75,0.11489748534017752,True
+bc_open_to_buy,0.08275301111923908,True
+num_tl_op_past_12m,0.009343069406033045,True
+recent_accounts_share,0.013051291190796014,True
+loan_amnt,0.022967684486408308,True
+mths_since_last_delinq,0.025857653664927004,True
+taxa_prevista,0.025309719212946953,True
+purpose,0.03177894587270273,True
