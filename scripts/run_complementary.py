@@ -178,8 +178,9 @@ def run_fairness(paths, models_dir, tab, saver):
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--so", choices=["madura", "proporcoes", "equidade"],
-                    default=None)
-    ap.add_argument("--n-boot", type=int, default=200)
+                    default=None, help="corre só uma das três análises")
+    ap.add_argument("--n-boot", type=int, default=200,
+                    help="reamostragens do bootstrap dos IC (defeito 200)")
     args = ap.parse_args()
     paths = Paths()
     models_dir = paths.root / "outputs" / "models"

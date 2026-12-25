@@ -97,10 +97,17 @@ def importance(paths, tarefa, task, model_name, out_dir, n_sample,
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--n-boot", type=int, default=500)
-    ap.add_argument("--sem-importancia", action="store_true")
-    ap.add_argument("--amostra-importancia", type=int, default=50_000)
-    ap.add_argument("--repeticoes", type=int, default=3)
+    ap.add_argument("--n-boot", type=int, default=500,
+                    help="reamostragens do bootstrap emparelhado que "
+                         "compara cada modelo com o escolhido (defeito 500)")
+    ap.add_argument("--sem-importancia", action="store_true",
+                    help="não recalcula a importância por permutação (o passo "
+                         "mais lento); as tabelas *_importancia_*.csv e a "
+                         "figura R6 já gravadas ficam como estão")
+    ap.add_argument("--amostra-importancia", type=int, default=50_000,
+                    help="linhas do teste usadas na importância por permutação")
+    ap.add_argument("--repeticoes", type=int, default=3,
+                    help="repetições da permutação de cada variável")
     args = ap.parse_args()
 
     paths = Paths()

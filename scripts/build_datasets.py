@@ -78,7 +78,10 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--root", type=Path, default=None,
                         help="Raiz alternativa do projeto (para testes)")
-    parser.add_argument("--skip-rejected", action="store_true")
+    parser.add_argument("--skip-rejected", action="store_true",
+                        help="não processa o ficheiro dos pedidos recusados "
+                             "(mais rápido; os testes H3/H4 e o clustering de "
+                             "estados precisam dele)")
     args = parser.parse_args()
 
     cfg = ProjectConfig(paths=Paths(args.root) if args.root else Paths())

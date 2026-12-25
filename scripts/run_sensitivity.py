@@ -54,7 +54,9 @@ class Tee:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--piloto", action="store_true")
+    ap.add_argument("--piloto", action="store_true",
+                    help="versão pequena (amostras de 40 mil linhas) para "
+                         "testar o código e estimar os tempos")
     ap.add_argument("--so", default="",
                     help="letras das experiências, ex.: A,B,F")
     ap.add_argument("--refazer-suspeitos", action="store_true",

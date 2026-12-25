@@ -49,12 +49,17 @@ def best_k(table: pd.DataFrame, col: str) -> int:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--k-mutuarios", type=int, default=None)
-    ap.add_argument("--k-estados", type=int, default=None)
-    ap.add_argument("--amostra", type=int, default=100_000)
+    ap.add_argument("--k-mutuarios", type=int, default=None,
+                    help="número de grupos de mutuários (por defeito, o "
+                         "escolhido pelas medidas internas)")
+    ap.add_argument("--k-estados", type=int, default=None,
+                    help="número de grupos de estados (idem)")
+    ap.add_argument("--amostra", type=int, default=100_000,
+                    help="mutuários do treino usados no clustering")
     ap.add_argument("--min-emprestimos", type=int, default=1000,
                     help="mínimo de aceites para um estado entrar")
-    ap.add_argument("--so", choices=["mutuarios", "estados"], default=None)
+    ap.add_argument("--so", choices=["mutuarios", "estados"], default=None,
+                    help="corre só um dos dois cenários")
     args = ap.parse_args()
 
     paths = Paths()

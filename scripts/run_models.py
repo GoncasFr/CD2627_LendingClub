@@ -291,15 +291,22 @@ def _ci_metrics(task: str):
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--tarefa", choices=["regressao", "classificacao",
-                                         "ambas"], default="ambas")
+                                         "ambas"], default="ambas",
+                    help="tarefa a correr (defeito: ambas)")
     ap.add_argument("--etapa", choices=["pesquisa", "final", "tudo"],
-                    default="tudo")
-    ap.add_argument("--piloto", action="store_true")
+                    default="tudo",
+                    help="pesquisa = VC temporal; final = treino completo e "
+                         "teste; tudo = as duas (defeito)")
+    ap.add_argument("--piloto", action="store_true",
+                    help="1 configuração por modelo, no fold mais recente, "
+                         "para estimar os tempos da corrida completa")
     ap.add_argument("--modelos", default="",
                     help="lista separada por vírgulas (por defeito todos)")
     ap.add_argument("--amostra", type=int, default=300_000,
                     help="linhas da amostra de afinação")
-    ap.add_argument("--n-boot", type=int, default=200)
+    ap.add_argument("--n-boot", type=int, default=200,
+                    help="reamostragens do bootstrap dos IC no teste "
+                         "(defeito 200)")
     args = ap.parse_args()
 
     paths = Paths()
