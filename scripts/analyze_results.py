@@ -16,6 +16,7 @@ outputs/tables/resultados/
     <tarefa>_comparacoes.csv          bootstrap emparelhado vs. escolhido
     <tarefa>_por_grau.csv, <tarefa>_por_trimestre.csv
     classificacao_bom_vs_mau.csv
+    classificacao_ganhos_decil.csv   taxa de maus por decil da pontuação
     <tarefa>_importancia_<modelo>.csv
 outputs/figures/resultados/
     R1_comparacao, R2_confusao, R3_roc_bom_mau, R4_regressao_erros,
@@ -159,6 +160,9 @@ def main() -> None:
             bm = R.binary_metrics(preds)
             bm.round(4).to_csv(tab / "classificacao_bom_vs_mau.csv",
                                index=False)
+            gains = R.gains_table(preds)
+            gains.round(4).to_csv(tab / "classificacao_ganhos_decil.csv",
+                                  index=False)
             print("\nBom vs. mau:\n" + bm.round(4).to_string(index=False))
             saver.save(R.fig_confusions(preds), "R2_confusao")
             saver.save(R.fig_roc_bad(preds, bm), "R3_roc_bom_mau")

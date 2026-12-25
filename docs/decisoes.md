@@ -984,3 +984,37 @@ os modelos finais.
   (cv_resultados das duas tarefas, 88 + 88 configurações): nenhum fold
   incoerente; com as 5 sementes da F a reproduzir a corrida principal, não
   há razão para repetir a corrida longa.
+
+## D22. Segunda verificação do projeto (24/12/2026)
+Métodos diferentes da auditoria (que comparou o projeto com o enunciado):
+- Recálculo independente a partir das tabelas versionadas, sem o código do
+  projeto: métricas das 7 matrizes de confusão (0 diferenças), tamanhos das
+  coortes = treino + teste, folds encadeados sem sobreposição (12 folds, 3
+  coortes), IC que contêm a estimativa, MAE recomposto por grau e por
+  trimestre, números da monitorização e da análise I coerentes com as
+  tabelas de resultados e de exclusões.
+- Revisão linha a linha do núcleo numérico (VC, bootstrap, Holm, treino
+  final, kNN, MLP): o teste é usado uma vez; o pré-processamento aprende só
+  no treino; a paragem antecipada da MLP usa os 10% mais recentes do treino.
+- Testes de sabotagem com o pipeline real: rótulos baralhados → AUC 0,525;
+  sinal plantado → 1,000; coluna com fuga plantada (total_pymnt) →
+  ignorada; coluna nova sem regra → o código para.
+- Comparação com as práticas de risco de crédito. Acrescentado:
+  - A. Viés de seleção (só aceites; o enunciado pede-o): discutido nas
+    limitações (notebook 02, secção 10) e nos limites (notebook 03 e
+    fichas). Sem reject inference: não há desfechos dos recusados e os
+    métodos habituais (augmentation, parceling) dependem de suposições não
+    verificáveis. Domínio de validade na ficha técnica (quantis 0,1% e
+    99,9% do treino das variáveis numéricas da política e categorias
+    vistas); o LoanScorer pontua um pedido fora do domínio com o aviso
+    fora_do_dominio (não o recusa); o dashboard mostra-o.
+  - B. Gini (= 2·AUC − 1) na tabela bom vs. mau e tabela de ganhos por
+    decil (taxa de maus, maus capturados acumulados, lift) da logística e
+    do HGB (classificacao_ganhos_decil.csv).
+  - C. Valores-p do bootstrap: a tabela mostra "< 0,004" (2/500) em vez de
+    0,0 (a nota já existia no texto).
+  - D. Limitação: o bootstrap reamostra empréstimos como independentes;
+    os IC descrevem a incerteza da amostra, não a da mudança no tempo (a
+    variação entre trimestres e entre folds dá essa segunda medida).
+- Corrigido nos limites da ficha da classificação: "AUC ≈ 0,70 (confirmado
+  na coorte madura)" → "da mesma ordem na coorte madura" (como na D15).

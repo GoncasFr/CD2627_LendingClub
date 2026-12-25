@@ -84,3 +84,16 @@ def test_vc_folds_comuns_tem_media_e_desvio():
     assert out.loc["a", "rmse_dp_folds_proprios"] == pytest.approx(
         np.std([1, 2, 3]))
     assert out.loc["b", "mae_vc_folds_proprios"] == 2.0
+
+
+def test_tabela_de_ganhos_por_decil():
+    rng = np.random.default_rng(0)
+    y = rng.integers(0, 3, 1000)
+    s = (y > 0) * 0.5 + rng.uniform(0, 1, 1000)      # pontuação com sinal
+    p = pd.DataFrame({"real": y, "p_0": 1 - s / 1.5, "p_1": s / 3, "p_2": s / 3})
+    g = R.gains_table({"m": p})
+    assert g["n"].sum() == 1000 and len(g) == 10
+    assert g["maus_capturados_acum_pct"].iloc[-1] == pytest.approx(100)
+    assert g["taxa_maus_pct"].iloc[0] > g["taxa_maus_pct"].iloc[-1]
+    bm = R.binary_metrics({"m": p}).iloc[0]
+    assert bm["gini"] == pytest.approx(2 * bm["auc_mau"] - 1)

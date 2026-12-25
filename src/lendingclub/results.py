@@ -250,10 +250,46 @@ def binary_metrics(preds: Dict[str, pd.DataFrame]) -> pd.DataFrame:
         y = (p["real"].to_numpy() != 0).astype(int)
         s = bad_score(p)
         fpr, tpr, _ = roc_curve(y, s)
-        rows.append({"modelo": m, "auc_mau": roc_auc_score(y, s),
+        auc = roc_auc_score(y, s)
+        rows.append({"modelo": m, "auc_mau": auc,
+                     # Gini = 2·AUC − 1: a forma habitual de reportar a
+                     # discriminação em risco de crédito
+                     "gini": 2 * auc - 1,
                      "precisao_media_mau": average_precision_score(y, s),
                      "ks": float(np.max(tpr - fpr)),
                      "taxa_mau_real": y.mean()})
+    return pd.DataFrame(rows)
+
+
+def gains_table(preds: Dict[str, pd.DataFrame], n_bins: int = 10
+                ) -> pd.DataFrame:
+    """Tabela de ganhos por decil da pontuação de risco (bom vs. mau).
+
+    Decil 1 = os 10% de empréstimos com MAIS risco segundo o modelo. Para
+    cada decil: taxa de maus, % de todos os maus capturados até aí
+    (acumulada) e lift (taxa do decil / taxa média). É o formato habitual
+    dos relatórios de modelos de crédito: diz, por exemplo, quantos maus se
+    evitam recusando os 10% piores.
+    """
+    rows = []
+    for m, p in preds.items():
+        y = (p["real"].to_numpy() != 0).astype(int)
+        s = bad_score(p)
+        # ordem por risco decrescente; empates resolvidos pela posição
+        order = np.argsort(-s, kind="stable")
+        dec = np.empty(len(s), int)
+        dec[order] = np.arange(len(s)) * n_bins // len(s) + 1
+        base = y.mean()
+        total_bad = y.sum()
+        cum = 0
+        for d in range(1, n_bins + 1):
+            yd = y[dec == d]
+            cum += yd.sum()
+            rows.append({"modelo": m, "decil": d, "n": len(yd),
+                         "pontuacao_min": float(s[dec == d].min()),
+                         "taxa_maus_pct": 100 * yd.mean(),
+                         "maus_capturados_acum_pct": 100 * cum / total_bad,
+                         "lift": yd.mean() / base})
     return pd.DataFrame(rows)
 
 

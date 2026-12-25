@@ -212,8 +212,14 @@ def page_predict():
                    f"{', '.join(chk.em_falta_opcionais[:12])}"
                    f"{' ...' if len(chk.em_falta_opcionais) > 12 else ''}")
     try:
-        rate = reg.predict(cand)["taxa_prevista"].iloc[0]
+        pr = reg.predict(cand).iloc[0]
+        rate = pr["taxa_prevista"]
         st.metric("Taxa prevista", f"{rate:.2f}%")
+        if pr.get("fora_do_dominio"):
+            st.warning("Pedido fora do domínio dos dados de treino (o modelo "
+                       "só viu pedidos aceites pela LendingClub): "
+                       f"{pr['fora_do_dominio']}. A previsão é uma "
+                       "extrapolação.")
     except ValueError as err:
         st.error(str(err))
         return
@@ -244,6 +250,9 @@ def page_predict():
         st.error(str(err))
         return
     p = out.iloc[0]
+    if p.get("fora_do_dominio"):
+        st.warning("Fora do domínio dos dados de treino: "
+                   f"{p['fora_do_dominio']}. A pontuação é uma extrapolação.")
     cols = st.columns(4)
     cols[0].metric("Good standing", f"{p['p_0']:.1%}")
     cols[1].metric("At risk", f"{p['p_1']:.1%}")
@@ -292,6 +301,10 @@ def page_batch():
     chk = s.check(batch)
     st.info(f"Validação: {chk.summary()}")
     out = s.predict(batch, strict=False)
+    if "fora_do_dominio" in out:
+        n_out = int((out["fora_do_dominio"] != "").sum())
+        st.caption(f"Fora do domínio dos dados de treino: {n_out} de "
+                   f"{len(out)} pedidos (coluna fora_do_dominio).")
     st.dataframe(out.head(200), width="stretch", hide_index=True)
     st.download_button("Descarregar as previsões (CSV)",
                        out.to_csv(index=False).encode("utf-8"),

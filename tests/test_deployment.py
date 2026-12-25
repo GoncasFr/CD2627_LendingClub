@@ -189,3 +189,27 @@ def test_deriva_de_preco_pelo_mesmo_subgrau():
     assert ind.loc["T2", "deriva_preco"] == pytest.approx(0.60)
     assert ind.loc["T2", "estado_preco"] == "alerta"
     assert ind.loc["T2", "cobertura"] == pytest.approx(2 / 3)
+
+
+def test_dominio_de_validade_avisa_sem_recusar():
+    from lendingclub.deployment import domain_flags, training_domain
+    rng = np.random.default_rng(0)
+    train = pd.DataFrame({"loan_amnt": rng.uniform(1000, 40000, 5000),
+                          "annual_inc": rng.uniform(2e4, 2e5, 5000),
+                          "dti": rng.uniform(0, 45, 5000),
+                          "fico_range_low": rng.uniform(660, 845, 5000),
+                          "revol_util": rng.uniform(0, 100, 5000),
+                          "term": rng.choice([36.0, 60.0], 5000),
+                          "purpose": rng.choice(["car", "credit_card"], 5000),
+                          "home_ownership": rng.choice(["RENT", "OWN"], 5000)})
+    dom = training_domain(train, "regressao")
+    assert dom["categoricas"]["term"] == ["36", "60"]
+    pedidos = pd.DataFrame({"loan_amnt": [10000, 10000], "annual_inc": [5e4, 5e4],
+                            "dti": [20, 80], "fico_range_low": [700, np.nan],
+                            "revol_util": [50, 50], "term": [36, 48],
+                            "purpose": ["car", "car"],
+                            "home_ownership": ["RENT", "RENT"]})
+    f = domain_flags(pedidos, dom)
+    assert f.iloc[0] == ""                       # dentro do domínio
+    assert "dti=80" in f.iloc[1] and "term=48" in f.iloc[1]
+    assert "fico" not in f.iloc[1]               # omisso não conta

@@ -187,8 +187,63 @@
     "Explica cerca de 45% da variação da taxa (R² 0,446 em 2018): o resto é a política de preços da LendingClub, que não está nos dados do candidato.",
     "Deriva temporal: no 2.º semestre de 2018 passa a subestimar a taxa (cerca de −0,5 p.p.) e o erro sobe. É preciso monitorizar e retreinar com dados recentes.",
     "Erra mais nos graus extremos: sobrestima o A e subestima muito o G.",
-    "Válido para pedidos como os de 2013–2017 (mesmo esquema de bureau); não usar para outros produtos ou mercados."
+    "Válido para pedidos como os de 2013–2017 (mesmo esquema de bureau); não usar para outros produtos ou mercados.",
+    "Viés de seleção: só aprendeu com os pedidos que a LendingClub aceitou (8–15% do total). Fora do domínio dos dados de treino (aviso 'fora_do_dominio') a previsão é uma extrapolação."
   ],
+  "dominio_de_validade": {
+    "numericas": {
+      "loan_amnt": [
+        1000.0,
+        40000.0
+      ],
+      "annual_inc": [
+        10000.0,
+        600000.0
+      ],
+      "dti": [
+        0.37,
+        76.4024599999981
+      ],
+      "fico_range_low": [
+        660.0,
+        830.0
+      ],
+      "revol_util": [
+        0.0,
+        102.7
+      ]
+    },
+    "categoricas": {
+      "term": [
+        "36",
+        "60"
+      ],
+      "purpose": [
+        "car",
+        "credit_card",
+        "debt_consolidation",
+        "educational",
+        "home_improvement",
+        "house",
+        "major_purchase",
+        "medical",
+        "moving",
+        "other",
+        "renewable_energy",
+        "small_business",
+        "vacation",
+        "wedding"
+      ],
+      "home_ownership": [
+        "ANY",
+        "MORTGAGE",
+        "NONE",
+        "OWN",
+        "RENT"
+      ]
+    },
+    "quantil": 0.001
+  },
   "versoes": {
     "python": "3.12.3",
     "numpy": "2.5.4",
@@ -196,5 +251,5 @@
     "scikit-learn": "1.9.1",
     "joblib": "1.6.0"
   },
-  "gerado_em": "2026-12-24"
+  "gerado_em": "2026-12-25"
 }

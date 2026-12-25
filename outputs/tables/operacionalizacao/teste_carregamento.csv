@@ -1,3 +1,3 @@
 tarefa,modelo,previsoes_comparadas,diferenca_maxima,resultado,pedido_exemplo
-regressao,hgb,3000,0.0,OK,"{""taxa_prevista"": 16.216857643847447}"
-classificacao,logistica,3000,0.0,OK,"{""p_0"": 0.7783441543579102, ""p_1"": 0.06608506292104721, ""p_2"": 0.15557080507278442, ""p_mau"": 0.22165586799383163, ""classe_prevista"": 0, ""classe_nome"": ""Good standing""}"
+regressao,hgb,3000,0.0,OK,"{""taxa_prevista"": 16.216857643847447, ""fora_do_dominio"": """"}"
+classificacao,logistica,3000,0.0,OK,"{""p_0"": 0.7783441543579102, ""p_1"": 0.06608506292104721, ""p_2"": 0.15557080507278442, ""p_mau"": 0.22165586799383163, ""classe_prevista"": 0, ""classe_nome"": ""Good standing"", ""fora_do_dominio"": """"}"

@@ -39,9 +39,25 @@
 - Deriva temporal: no 2.º semestre de 2018 passa a subestimar a taxa (cerca de −0,5 p.p.) e o erro sobe. É preciso monitorizar e retreinar com dados recentes.
 - Erra mais nos graus extremos: sobrestima o A e subestima muito o G.
 - Válido para pedidos como os de 2013–2017 (mesmo esquema de bureau); não usar para outros produtos ou mercados.
+- Viés de seleção: só aprendeu com os pedidos que a LendingClub aceitou (8–15% do total). Fora do domínio dos dados de treino (aviso 'fora_do_dominio') a previsão é uma extrapolação.
+
+## Domínio de validade
+
+O modelo só viu pedidos aceites pela LendingClub. Um pedido fora destes intervalos (onde estão 99,8% dos empréstimos de treino) é pontuado com o aviso `fora_do_dominio`.
+
+| Variável | Mínimo | Máximo |
+|---|---|---|
+| loan_amnt | 1 000 | 40 000 |
+| annual_inc | 10 000 | 600 000 |
+| dti | 0,37 | 76,4 |
+| fico_range_low | 660 | 830 |
+| revol_util | 0 | 102,7 |
+- **term:** 36, 60
+- **purpose:** car, credit_card, debt_consolidation, educational, home_improvement, house, major_purchase, medical, moving, other, renewable_energy, small_business, vacation, wedding
+- **home_ownership:** ANY, MORTGAGE, NONE, OWN, RENT
 
 ## Versões
 
 python 3.12.3, numpy 2.5.4, pandas 3.0.6, scikit-learn 1.9.1, joblib 1.6.0
 
-_Gerada em 2026-12-24._
+_Gerada em 2026-12-25._

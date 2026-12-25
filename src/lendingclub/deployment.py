@@ -108,6 +108,8 @@ class InputCheck:
     proibidas_presentes: List[str] = field(default_factory=list)
     ignoradas: List[str] = field(default_factory=list)
     invalidas: List[str] = field(default_factory=list)
+    # aviso, não erro: o pedido é pontuado, mas fora do domínio do treino
+    fora_do_dominio: List[str] = field(default_factory=list)
 
     @property
     def ok(self) -> bool:
@@ -117,7 +119,8 @@ class InputCheck:
     def summary(self, only_problems: bool = False) -> str:
         parts = []
         for name, items in asdict(self).items():
-            if only_problems and name in ("em_falta_opcionais", "ignoradas"):
+            if only_problems and name in ("em_falta_opcionais", "ignoradas",
+                                          "fora_do_dominio"):
                 continue
             if items:
                 shown = ", ".join(items[:8]) + (" ..." if len(items) > 8
@@ -297,7 +300,16 @@ class LoanScorer:
             amt = pd.to_numeric(df["loan_amnt"], errors="coerce")
             if (amt <= 0).any():
                 chk.invalidas.append("loan_amnt tem de ser positivo")
+        if self.domain and chk.ok:
+            flags = domain_flags(self.standardize(df), self.domain)
+            chk.fora_do_dominio = [f"pedido {i}: {f}" for i, f in
+                                   enumerate(flags) if f]
         return chk
+
+    @property
+    def domain(self) -> Optional[dict]:
+        """Domínio de validade (gravado na ficha técnica)."""
+        return self.card.get("dominio_de_validade")
 
     def transform(self, data, today=None) -> np.ndarray:
         df = self.standardize(data, today)
@@ -332,6 +344,9 @@ class LoanScorer:
             out["p_mau"] = P[:, 1] + P[:, 2]
             out["classe_prevista"] = np.asarray(LABELS)[P.argmax(axis=1)]
             out["classe_nome"] = out["classe_prevista"].map(CLASS_NAMES)
+        if self.domain:
+            # aviso por pedido: "" = dentro do domínio dos dados de treino
+            out["fora_do_dominio"] = domain_flags(df, self.domain).to_numpy()
         return out.reset_index(drop=True)
 
     def explain(self, data, top: int = 8, by: str = "tema",
@@ -437,10 +452,13 @@ LIMITS = {
         "o G.",
         "Válido para pedidos como os de 2013–2017 (mesmo esquema de bureau);"
         " não usar para outros produtos ou mercados.",
+        "Viés de seleção: só aprendeu com os pedidos que a LendingClub "
+        "aceitou (8–15% do total). Fora do domínio dos dados de treino "
+        "(aviso 'fora_do_dominio') a previsão é uma extrapolação.",
     ],
     "classificacao": [
-        "Separa bons de maus com AUC ≈ 0,70 (confirmado na coorte madura), "
-        "mas quase não distingue At risk de Default.",
+        "Separa bons de maus com AUC ≈ 0,70 (da mesma ordem na coorte "
+        "madura), mas quase não distingue At risk de Default.",
         "As probabilidades estão descalibradas e as proporções das classes "
         "mudam com o tempo: recalibrar com dados recentes antes de usar "
         "limiares absolutos.",
@@ -449,9 +467,87 @@ LIMITS = {
         "Equidade: por região sem diferenças relevantes; os arrendatários "
         "bons são marcados como maus mais vezes (efeito da taxa base). Não "
         "há atributos protegidos para uma auditoria completa.",
+        "Viés de seleção: só aprendeu com empréstimos aceites (8–15% dos "
+        "pedidos); não há desfechos dos recusados. Não usar para aprovar "
+        "pedidos fora do domínio dos dados de treino (aviso "
+        "'fora_do_dominio') nem para avaliar um alargamento da política "
+        "sem uma experiência controlada.",
         "É um apoio à decisão, não uma decisão automática.",
     ],
 }
+
+# ---------------------------------------------------------------------------
+# Domínio de validade (viés de seleção: o modelo só viu pedidos aceites)
+# ---------------------------------------------------------------------------
+
+DOMAIN_NUMERIC = {
+    "regressao": ["loan_amnt", "annual_inc", "dti", "fico_range_low",
+                  "revol_util"],
+    "classificacao": ["loan_amnt", "annual_inc", "dti", "fico_range_low",
+                      "revol_util", "int_rate", "installment"],
+}
+DOMAIN_CATEGORICAL = {
+    "regressao": ["term", "purpose", "home_ownership"],
+    "classificacao": ["term", "purpose", "home_ownership"],
+}
+DOMAIN_QUANTILE = 0.001          # intervalo onde estão 99,8% do treino
+
+
+def _cat_str(a) -> str:
+    """Categoria em texto comparável (36.0 e 36 dão "36")."""
+    if isinstance(a, (float, np.floating)) and float(a).is_integer():
+        return str(int(a))
+    if isinstance(a, (int, np.integer)):
+        return str(int(a))
+    return str(a)
+
+
+def training_domain(train: pd.DataFrame, task: str,
+                    q: float = DOMAIN_QUANTILE) -> dict:
+    """Intervalo de cada variável numérica (quantis q e 1−q) e categorias
+    vistas no treino. Fora disto, o modelo extrapola: a LendingClub só
+    aceitou pedidos dentro da sua política (FICO, DTI, ...), e o modelo
+    nunca viu o desfecho de outros."""
+    num = {c: [float(train[c].quantile(q)), float(train[c].quantile(1 - q))]
+           for c in DOMAIN_NUMERIC[task] if c in train}
+    cat = {c: sorted({_cat_str(a) for a in train[c].dropna().unique()})
+           for c in DOMAIN_CATEGORICAL[task] if c in train}
+    return {"numericas": num, "categoricas": cat, "quantil": q}
+
+
+def _fmt(x: float) -> str:
+    """Número legível em português (20 140; 0,52; 39,94)."""
+    if abs(x) >= 1000:
+        return f"{x:,.0f}".replace(",", " ")
+    t = f"{x:.2f}".rstrip("0").rstrip(".")
+    return t.replace(".", ",")
+
+
+def domain_flags(df: pd.DataFrame, domain: Optional[dict]) -> pd.Series:
+    """Para cada pedido (já normalizado), as variáveis fora do domínio de
+    treino, em texto ("" = dentro do domínio). Omissos não contam: são
+    imputados como no treino."""
+    out = pd.Series("", index=df.index, dtype="object")
+    if not domain:
+        return out
+    parts = [[] for _ in range(len(df))]
+    for c, (lo, hi) in domain.get("numericas", {}).items():
+        if c not in df:
+            continue
+        x = pd.to_numeric(df[c], errors="coerce").to_numpy(float)
+        for i in np.flatnonzero((x < lo) | (x > hi)):
+            parts[i].append(f"{c}={_fmt(x[i])} (treino {_fmt(lo)} a "
+                            f"{_fmt(hi)})")
+    for c, seen in domain.get("categoricas", {}).items():
+        if c not in df:
+            continue
+        v = df[c]
+        vs = v.map(_cat_str)
+        bad = v.notna().to_numpy() & ~vs.isin(seen).to_numpy()
+        for i in np.flatnonzero(bad):
+            parts[i].append(f"{c}={vs.iloc[i]} (não visto no treino)")
+    out[:] = ["; ".join(p) for p in parts]
+    return out
 
 
 def _metric_table(paths: Paths, task: str, model: str) -> Dict[str, dict]:
@@ -570,10 +666,23 @@ def build_model_card(paths: Paths, task: str,
                             "preprocessador.joblib)",
         },
         "limites": LIMITS[task],
+        "dominio_de_validade": _domain_from_train(paths, task),
         "versoes": _versions(),
         "gerado_em": date.today().isoformat(),
     }
     return card
+
+
+def _domain_from_train(paths: Paths, task: str) -> Optional[dict]:
+    f = paths.processed_dir / f"{task}_treino.parquet"
+    if not f.exists():
+        return None
+    cols = DOMAIN_NUMERIC[task] + DOMAIN_CATEGORICAL[task]
+    try:
+        train = pd.read_parquet(f, columns=cols)
+    except Exception:                                  # noqa: BLE001
+        train = pd.read_parquet(f)
+    return training_domain(train, task)
 
 
 def _pt(x: float, d: int = 4) -> str:
@@ -627,6 +736,18 @@ def card_markdown(card: dict) -> str:
         lines.append(f"- **{k.replace('_', ' ')}:** "
                      f"{', '.join(v) if isinstance(v, list) else v}")
     lines += ["", "## Limites", ""] + [f"- {x}" for x in card["limites"]]
+    dom = card.get("dominio_de_validade")
+    if dom:
+        lines += ["", "## Domínio de validade", "",
+                  "O modelo só viu pedidos aceites pela LendingClub. Um pedido "
+                  "fora destes intervalos (onde estão "
+                  f"{_pt(100 * (1 - 2 * dom['quantil']), 1)}% dos empréstimos "
+                  "de treino) é pontuado com o aviso `fora_do_dominio`.", "",
+                  "| Variável | Mínimo | Máximo |", "|---|---|---|"]
+        lines += [f"| {c} | {_fmt(lo)} | {_fmt(hi)} |"
+                  for c, (lo, hi) in dom["numericas"].items()]
+        lines += [f"- **{c}:** {', '.join(v)}"
+                  for c, v in dom["categoricas"].items()]
     lines += ["", "## Versões", "", ", ".join(
         f"{k} {v}" for k, v in card["versoes"].items()),
               "", f"_Gerada em {card['gerado_em']}._", ""]

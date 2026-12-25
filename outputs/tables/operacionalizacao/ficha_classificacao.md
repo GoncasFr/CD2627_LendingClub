@@ -53,14 +53,32 @@
 
 ## Limites
 
-- Separa bons de maus com AUC ≈ 0,70 (confirmado na coorte madura), mas quase não distingue At risk de Default.
+- Separa bons de maus com AUC ≈ 0,70 (da mesma ordem na coorte madura), mas quase não distingue At risk de Default.
 - As probabilidades estão descalibradas e as proporções das classes mudam com o tempo: recalibrar com dados recentes antes de usar limiares absolutos.
 - Treinado só com empréstimos já resolvidos em março de 2019; a exclusão dos Current não é neutra (análise de sensibilidade B).
 - Equidade: por região sem diferenças relevantes; os arrendatários bons são marcados como maus mais vezes (efeito da taxa base). Não há atributos protegidos para uma auditoria completa.
+- Viés de seleção: só aprendeu com empréstimos aceites (8–15% dos pedidos); não há desfechos dos recusados. Não usar para aprovar pedidos fora do domínio dos dados de treino (aviso 'fora_do_dominio') nem para avaliar um alargamento da política sem uma experiência controlada.
 - É um apoio à decisão, não uma decisão automática.
+
+## Domínio de validade
+
+O modelo só viu pedidos aceites pela LendingClub. Um pedido fora destes intervalos (onde estão 99,8% dos empréstimos de treino) é pontuado com o aviso `fora_do_dominio`.
+
+| Variável | Mínimo | Máximo |
+|---|---|---|
+| loan_amnt | 1 000 | 40 000 |
+| annual_inc | 10 673 | 550 000 |
+| dti | 0,43 | 46,14 |
+| fico_range_low | 660 | 825 |
+| revol_util | 0 | 103 |
+| int_rate | 5,32 | 29,49 |
+| installment | 33,21 | 1 336 |
+- **term:** 36, 60
+- **purpose:** car, credit_card, debt_consolidation, educational, home_improvement, house, major_purchase, medical, moving, other, renewable_energy, small_business, vacation, wedding
+- **home_ownership:** ANY, MORTGAGE, OWN, RENT
 
 ## Versões
 
 python 3.12.3, numpy 2.5.4, pandas 3.0.6, scikit-learn 1.9.1, joblib 1.6.0
 
-_Gerada em 2026-12-24._
+_Gerada em 2026-12-25._
