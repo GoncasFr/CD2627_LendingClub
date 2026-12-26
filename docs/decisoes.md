@@ -17,12 +17,25 @@ Evidência: tabelas em `outputs/profiling/` geradas por `src/profiling.py`.
 | Data da fotografia (snapshot) do `loan_status` | **março de 2019** (moda de `last_pymnt_d` e `last_credit_pull_d` nos Current = 2019-03; `next_pymnt_d` = 2019-04) | idem |
 | IDs duplicados / linhas duplicadas | 0 / 0 | idem |
 | `member_id` | 100% omisso → mutuários repetidos não identificáveis (limitação) | idem |
-| FICO mínimo | 610 (não existe truncatura estrita em 660; p01 = 660) | `accepted_column_profile.csv` |
+| FICO mínimo | 610 no ficheiro completo, mas só em 2007–2008 (489 empréstimos, 487 deles fora da política de crédito). **Na coorte 2013–2018 o mínimo é 660 e não há nenhum abaixo** (truncatura estrita; revisto em 26/12/2026, ver nota abaixo) | `accepted_column_profile.csv` e verificação de 26/12/2026 |
 | Bloco de ~25 colunas de bureau (`tot_cur_bal`, `mo_sin_*`, `num_*`, ...) | 100% omisso 2007–2011, 52% em 2012, 0% desde 2013 | `accepted_missing_by_year.csv` |
 | Bloco B (14 colunas: `all_util`, `il_util`, `inq_last_12m`, ...) | existe apenas desde 2016 | idem |
 | `sec_app_*` | existe apenas desde 2017 | idem |
 | Classe "At risk" (Late/Grace) em vintages maduras | ≈ 0% (estado transitório) | `accepted_maturity_by_vintage.csv` |
 | Ficheiro rejected | 27 648 741 linhas; Risk_Score omisso em 66,9% + 86 754 zeros | `profiling_report.txt` |
+
+
+**Revisão do FICO mínimo (26/12/2026).** A nota inicial ("610, não existe
+truncatura estrita em 660") vinha do perfil do ficheiro completo. A figura
+A3 mostrou que, na coorte, o FICO começa exatamente em 660. Verificação:
+mínimo = 660 e zero empréstimos abaixo de 660 em regressao_treino,
+regressao_teste, classificacao_treino e classificacao_teste. No ficheiro
+completo, os 489 empréstimos com FICO < 660 são todos de 2007 (2 dentro e
+160 fora da política de crédito) e de 2008 (327, todos fora da política).
+Consequências: o FICO é truncado à esquerda na coorte (os testes de
+hipóteses já usavam postos); os modelos nunca viram FICO < 660, pelo que
+esses candidatos ficam fora do domínio de validade (Fase 6);
+fico_margin_over_cutoff seria exatamente fico − 660.
 
 ---
 
@@ -128,7 +141,7 @@ Fluxo: 2 260 701 linhas → −33 rodapé → −2 749 exceções de política �
 - **Substituídas:** dti_with_loan → dti_post_loan (unidades misturadas);
   credit_cushion → nonmortgage_debt_to_income + mortgage_debt_share (o total
   incluía hipotecas e tinha escala de milhões).
-- **Removidas:** fico_margin_over_cutoff (é só fico − 660; mínimo real 610),
+- **Removidas:** fico_margin_over_cutoff (na coorte é exatamente fico − 660, uma deslocação do FICO sem informação nova),
   revol_util_over_100 (0,4%, árvores encontram o limiar), inq_velocity e
   inq_to_open_acc_ratio (redundantes/fracas), delinq_per_credit_year
   (misturava janela de 2 anos com a carreira toda).
@@ -906,7 +919,7 @@ O relatório final pode reaproveitar o intercalar mas, dada a extensão das
 alterações, provavelmente será reescrito. Erros/afirmações a não repetir:
 - "881 099 Current ou sem datação" → fluxo de exclusões real (acima).
 - "Fotografia em 2018Q4" → março de 2019 (três fontes).
-- "Truncatura FICO ≥ 660" → mínimo 610.
+- "Truncatura FICO ≥ 660": afinal **correta para a coorte** (mínimo 660 nas quatro partições). O 610 do profiling vem de 2007–2008. Não é uma correção ao intercalar; é uma correção à nota do D0.
 - "Não recolhidas antes de 2012" → completas desde 2013 (52% omisso em 2012).
 - "Imputação mediana em dti" (Tabela VI) → não era feita no código.
 - "N = 100 000 = totalidade da partição de treino" → era uma amostra.
