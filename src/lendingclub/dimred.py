@@ -133,6 +133,7 @@ class DimensionalityReducer:
         axes[1].axvline(0, color=TEXT_2, lw=0.8)
         axes[1].legend(fontsize=7.5, loc="lower right")
         axes[1].set_title("Pesos (loadings) mais fortes")
+        axes[1].set_xlabel("peso na componente")
 
         rng = np.random.default_rng(self.random_state)
         idx = rng.choice(len(Z), min(15_000, len(Z)), replace=False)
@@ -214,6 +215,8 @@ class DimensionalityReducer:
             ax.set_title(f"por {col} (silhueta {sil[col]:.3f})")
             ax.set_xticks([])
             ax.set_yticks([])
+            ax.set_xlabel("UMAP 1 (sem unidades)")
+            ax.set_ylabel("UMAP 2 (sem unidades)")
             ax.grid(False)
             _opaque_legend(ax, fontsize=7, loc="best")
 

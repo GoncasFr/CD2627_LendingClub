@@ -485,11 +485,11 @@ def fig_pricing(by_grade: pd.DataFrame):
                         color=TEXT_2, ha="left", va="top", xytext=(3, -3),
                         textcoords="offset points")
     ax.set_xticks(range(len(periods)), periods, rotation=45, fontsize=7)
-    ax.set(ylabel="taxa de juro média (%)",
+    ax.set(ylabel="taxa de juro média (%)", xlabel="trimestre de emissão",
            title="Política de preços: taxa média por grau e trimestre de "
                  "emissão")
     ax.legend(fontsize=7, ncol=7, loc="upper left",
-              bbox_to_anchor=(0, -0.22))
+              bbox_to_anchor=(0, -0.32))
     fig.tight_layout()
     return fig
 
@@ -519,6 +519,7 @@ def fig_drift(results: dict):
         ax.set_xticks(range(tab.shape[1]), tab.columns, fontsize=7,
                       rotation=45)
         ax.set_title(f"{TASK_TITLE[tarefa]}: PSI face ao treino")
+        ax.set_xlabel("trimestre de emissão (teste)")
         ax.grid(False)
     handles = [plt.Rectangle((0, 0), 1, 1, color=c)
                for c in STATUS_COLORS + [GREY]]
@@ -526,8 +527,8 @@ def fig_drift(results: dict):
                          "alerta (≥ 0,25)",
                          "não fiável (PSI ≥ 0,25 já no treino)"],
                loc="lower center", ncol=4, fontsize=8,
-               bbox_to_anchor=(0.5, -0.04))
-    fig.text(0.01, -0.08, "Linhas: as 10 variáveis mais importantes e "
+               bbox_to_anchor=(0.5, -0.09))
+    fig.text(0.01, -0.13, "Linhas: as 10 variáveis mais importantes e "
              "(►) a previsão do modelo. Colunas: trimestre de emissão do "
              "teste. As variáveis a cinzento não contam para o estado "
              "global.", fontsize=7, color=TEXT_2)
@@ -557,6 +558,12 @@ def fig_performance(results: dict):
          "deriva de preço: |taxa − grelha do fim do treino| (p.p.)",
          M.LIMITS["preco_abs"], False),
     ]
+    ylabels = ["viés (p.p.)", "queda da AUC", "variação relativa",
+               "deriva (p.p.)"]
+    for ax, lab in zip(axes, ylabels):
+        ax.set_ylabel(lab, fontsize=8)
+    for ax in axes[2:]:
+        ax.set_xlabel("trimestre de emissão (teste)", fontsize=8)
     periods = sorted(set(c["periodo"]) | set(r["periodo"]))
     xpos = {p: i for i, p in enumerate(periods)}
     line_colors = {"classificação": "#257de0", "regressão": "#7a3fb0"}
@@ -578,7 +585,7 @@ def fig_performance(results: dict):
         ax.set_title(lab, fontsize=9)
         if len(series) > 1:
             ax.legend(fontsize=7, loc="best")
-    fig.text(0.01, -0.03, "Tracejado: limiares de atenção (amarelo) e de "
+    fig.text(0.01, -0.05, "Tracejado: limiares de atenção (amarelo) e de "
              "ação (vermelho) do plano de monitorização. Linha de base: 1.º "
              "trimestre do teste (desempenho) e grelha de preços do último "
              "mês do treino (preço).", fontsize=7, color=TEXT_2)

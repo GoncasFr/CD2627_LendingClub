@@ -6,7 +6,7 @@ lendingclub.results para a justificação de cada análise.
 
 Como correr (raiz do projeto, .venv ativo):
     python scripts/analyze_results.py                   # tudo (~10-20 min)
-    python scripts/analyze_results.py --sem-importancia # sem o passo lento
+    python scripts/analyze_results.py --sem-importancia # reutiliza a importância gravada
 
 Saídas
 ------
@@ -102,8 +102,9 @@ def main() -> None:
                          "compara cada modelo com o escolhido (defeito 500)")
     ap.add_argument("--sem-importancia", action="store_true",
                     help="não recalcula a importância por permutação (o passo "
-                         "mais lento); as tabelas *_importancia_*.csv e a "
-                         "figura R6 já gravadas ficam como estão")
+                         "mais lento); reutiliza as tabelas "
+                         "*_importancia_*.csv já gravadas para voltar a "
+                         "desenhar a figura R6")
     ap.add_argument("--amostra-importancia", type=int, default=50_000,
                     help="linhas do teste usadas na importância por permutação")
     ap.add_argument("--repeticoes", type=int, default=3,
@@ -176,24 +177,29 @@ def main() -> None:
             saver.save(R.fig_classification_by_grade(by_grade),
                        "R5_classificacao_por_grau")
 
-        # 5. importância: escolhido pela VC e melhor no teste, se diferente
-        if not args.sem_importancia:
-            best_test = summaries[tarefa].sort_values(
-                "valor", ascending=(SELECTION[task][1] == "min"))
-            best_test = best_test[best_test["modelo"] != "dummy"][
-                "modelo"].iloc[0]
-            for m in dict.fromkeys([chosen[tarefa], best_test]):
+        # 5. importância: escolhido pela VC e melhor no teste, se diferente.
+        # Com --sem-importancia, reutiliza a que já está gravada (a figura
+        # R6 volta a ser desenhada sem repetir o cálculo lento).
+        best_test = summaries[tarefa].sort_values(
+            "valor", ascending=(SELECTION[task][1] == "min"))
+        best_test = best_test[best_test["modelo"] != "dummy"][
+            "modelo"].iloc[0]
+        for m in dict.fromkeys([chosen[tarefa], best_test]):
+            saved = tab / f"{tarefa}_importancia_{m}.csv"
+            if args.sem_importancia:
+                if not saved.exists():
+                    continue
+                imp = pd.read_csv(saved)
+            else:
                 imp = importance(paths, tarefa, task, m, out_dir,
                                  args.amostra_importancia, args.repeticoes)
                 if imp.empty:
                     continue
-                imp.round(5).to_csv(tab / f"{tarefa}_importancia_{m}.csv",
-                                    index=False)
-                unit = ("aumento do RMSE" if task == "regression"
-                        else "queda da AUC bom vs. mau")
-                imps[f"{R.TASK_TITLE[tarefa]}: {R.MODEL_LABEL[m]} ({unit})"] \
-                    = imp
-                print(imp.head(10).round(4).to_string(index=False))
+                imp.round(5).to_csv(saved, index=False)
+            unit = ("aumento do RMSE" if task == "regression"
+                    else "queda da AUC bom vs. mau")
+            imps[f"{R.TASK_TITLE[tarefa]}: {R.MODEL_LABEL[m]} ({unit})"] = imp
+            print(imp.head(10).round(4).to_string(index=False))
 
         h = out_dir / "mlp_historia.csv"
         if h.exists():

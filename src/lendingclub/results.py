@@ -554,6 +554,10 @@ def fig_importance(imp: Dict[str, pd.DataFrame], top: int = 15):
         ax.barh(d["variavel"], d["importancia"], xerr=d["importancia_dp"],
                 color=SERIES[0], height=0.65, error_kw={"lw": 0.8})
         ax.set_title(title, fontsize=10)
+        ax.set_xlabel("aumento do RMSE quando a variável é baralhada (p.p.)"
+                      if "RMSE" in title else
+                      "queda da AUC bom vs. mau quando a variável é baralhada",
+                      fontsize=8)
         ax.tick_params(axis="y", labelsize=8)
         ax.axvline(0, color=TEXT_2, lw=0.8)
     fig.tight_layout()

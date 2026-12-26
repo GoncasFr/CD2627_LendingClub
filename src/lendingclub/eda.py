@@ -170,6 +170,8 @@ class EDAPlotter:
         ax.grid(False)
         col_2013 = list(m.columns).index("2013")
         ax.axvline(col_2013 - 0.5, color=SERIES[7], lw=1.5)
+        ax.set_xlabel("ano de emissão")
+        ax.set_ylabel("coluna")
         cb = fig.colorbar(im, ax=ax, fraction=0.03)
         cb.set_label("% de omissos")
         ax.set_title("A1. Percentagem de omissos por ano de emissão\n"
@@ -184,6 +186,8 @@ class EDAPlotter:
         d = FeatureEngineer("regressao").fit_transform(self.sample(train_reg))
         cols = [("annual_inc", True), ("revol_bal", True), ("dti", False),
                 ("tot_cur_bal", True)]
+        units = {"annual_inc": "US$ por ano", "revol_bal": "US$",
+                 "dti": "%", "tot_cur_bal": "US$"}
         fig, axes = plt.subplots(2, 4, figsize=(11, 4.6))
         rows = []
         for j, (c, use_log) in enumerate(cols):
@@ -193,6 +197,8 @@ class EDAPlotter:
             xc = clip.transform(xt.reshape(-1, 1)).ravel()
             axes[0, j].hist(x, bins=80, color=SERIES[0])
             axes[0, j].set_title(c, fontsize=8.5)
+            axes[0, j].set_xlabel(f"valor original ({units[c]})",
+                                  fontsize=7.5)
             axes[1, j].hist(xc, bins=80, color=SERIES[0])
             axes[1, j].set_xlabel(("log(1+x)" if use_log else "x")
                                   + " + clipping p0,5/p99,5", fontsize=7.5)
@@ -200,8 +206,8 @@ class EDAPlotter:
                          "assimetria_antes": stats.skew(x),
                          "assimetria_depois": stats.skew(xc),
                          "max_antes": x.max(), "limite_sup": clip.high_[0]})
-        axes[0, 0].set_ylabel("bruto")
-        axes[1, 0].set_ylabel("depois do pipeline")
+        axes[0, 0].set_ylabel("empréstimos (antes)")
+        axes[1, 0].set_ylabel("empréstimos (depois)")
         fig.suptitle("A2. Variáveis extremas antes e depois do log e do "
                      "clipping aprendido", fontweight="bold")
         fig.tight_layout()
@@ -337,11 +343,13 @@ class EDAPlotter:
         bins = np.arange(5, 31.5, 0.5)
         axes[0].hist(train_reg["int_rate"], bins=bins, color=SERIES[0])
         axes[0].set_title("Distribuição global")
+        axes[0].set_ylabel("empréstimos")
         for k, (t, g) in enumerate(train_reg.groupby("term")):
             axes[1].hist(g["int_rate"], bins=bins, histtype="step", lw=2,
                          color=SERIES[k], label=f"{int(t)} meses",
                          density=True)
         axes[1].set_title("Por prazo (densidade)")
+        axes[1].set_ylabel("densidade")
         axes[1].legend()
         for ax in axes:
             ax.set_xlabel("int_rate (%)")
@@ -366,6 +374,7 @@ class EDAPlotter:
                width=0.6, alpha=0.6)
         ax.scatter(x, q[0.5], color=TEXT, s=10, zorder=3)
         ax.set_xticks(x, q.index, fontsize=7, rotation=90)
+        ax.set_xlabel("sub-grau atribuído pela LendingClub")
         ax.set_ylim(bottom=min(q[0.05].min(), q[0.5].min()) - 1)
         ax.set_ylabel("int_rate (%)")
         ax.set_title(f"B2. Taxa de juro por sub_grade: o sub_grade explica "
@@ -386,7 +395,8 @@ class EDAPlotter:
             ax.plot(share.index, share[k] * 100, marker="o",
                     color=CLASS_COLORS[k], markersize=4)
             ax.set_title(CLASS_NAMES[k])
-            ax.set_ylabel("% do semestre")
+            ax.set_ylabel("% dos empréstimos do semestre")
+            ax.set_xlabel("semestre de emissão")
             ax.tick_params(axis="x", rotation=60, labelsize=7)
         fig.suptitle("B3. Proporção de cada classe por semestre de emissão",
                      fontweight="bold")
@@ -453,6 +463,9 @@ class EDAPlotter:
         is_def = (train_clf["target_class"] == 2).astype(int)
         overall = is_def.mean() * 100
         cats = ["purpose", "grade", "term", "home_ownership"]
+        cat_title = {"purpose": "finalidade (purpose)", "grade": "grau (grade)",
+                     "term": "prazo em meses (term)",
+                     "home_ownership": "habitação (home_ownership)"}
         fig, axes = plt.subplots(1, 4, figsize=(13, 4.2),
                                  gridspec_kw={"width_ratios": [2, 1.2, 0.8, 1]})
         tables = []
@@ -469,7 +482,7 @@ class EDAPlotter:
                         fmt="none", ecolor=TEXT, capsize=2, lw=1)
             ax.set_yticks(y, g.index, fontsize=7.5)
             ax.axvline(overall, color=TEXT_2, ls="--", lw=1)
-            ax.set_title(c)
+            ax.set_title(cat_title[c])
             ax.set_xlabel("% Default")
             g["variavel"] = c
             tables.append(g)
@@ -486,7 +499,10 @@ class EDAPlotter:
             self.sample(train_clf, stratify="target_class"))
         cols = ["fico_range_low", "int_rate", "dti", "revol_util",
                 "loan_to_income", "credit_history_years"]
-        fig, axes = plt.subplots(2, 3, figsize=(11, 5.4))
+        units = {"fico_range_low": "pontos", "int_rate": "%", "dti": "%",
+                 "revol_util": "%", "loan_to_income": "rácio",
+                 "credit_history_years": "anos"}
+        fig, axes = plt.subplots(2, 3, figsize=(11, 5.6))
         rows = []
         for ax, c in zip(axes.ravel(), cols):
             data = [d.loc[d["target_class"] == k, c].dropna() for k in (0, 1, 2)]
@@ -498,6 +514,7 @@ class EDAPlotter:
             ax.set_xticks([1, 2, 3], [CLASS_NAMES[k] for k in (0, 1, 2)],
                           fontsize=7.5)
             ax.set_title(c, fontsize=9)
+            ax.set_ylabel(units[c], fontsize=8)
             rows.append({"variavel": c, **{f"mediana_{CLASS_NAMES[k]}":
                                            np.median(x) for k, x in
                                            zip((0, 1, 2), data)}})
@@ -620,6 +637,7 @@ class EDAPlotter:
             ax.text(t.index[-1], t[gname].iloc[-1], f" {gname}", fontsize=8,
                     va="center", color=TEXT)
         ax.set_ylabel("int_rate médio (%)")
+        ax.set_xlabel("trimestre de emissão")
         ax.set_title("E1. Taxa de juro média por grau e trimestre "
                      "(grau indicado no fim de cada linha)")
         self.footer(fig, f"{TRAIN_REG}, n = {len(train_reg):,}")
@@ -648,10 +666,14 @@ class EDAPlotter:
                         label=c, edgecolor="white", linewidth=1)
             bottom += gs[c].to_numpy()
         axes[2].legend(ncol=7, fontsize=6.5, loc="upper center",
-                       bbox_to_anchor=(0.5, -0.12))
+                       bbox_to_anchor=(0.5, -0.2))
+        axes[2].set_xlabel("ano de emissão")
         axes[2].set_title("Grau (% do ano)")
         for ax in axes:
             ax.set_xticks(sorted(year.unique()))
+            ax.set_ylabel("% dos empréstimos do ano")
+        axes[0].set_xlabel("ano de emissão")
+        axes[1].set_xlabel("ano de emissão")
         fig.suptitle("E2. Composição da carteira por ano de emissão",
                      fontweight="bold")
         fig.tight_layout()
@@ -670,13 +692,15 @@ class EDAPlotter:
         fig, axes = plt.subplots(1, 2, figsize=(11, 3.4))
         axes[0].plot(lti.index, lti["maximo"], color=SERIES[0], label="máximo")
         axes[0].plot(lti.index, lti["p99"], color=SERIES[1], label="percentil 99")
-        axes[0].set_ylabel("loan_to_income")
+        axes[0].set_ylabel("loan_to_income (montante / rendimento)")
+        axes[0].set_xlabel("mês de emissão")
         axes[0].legend()
         axes[0].set_title("Peso do empréstimo no rendimento, por mês")
         axes[1].hist(hist_years[hist_years < 10], bins=np.arange(0, 10.25, 0.25),
                      color=SERIES[0])
         axes[1].axvline(3, color=SERIES[7], lw=1.5)
-        axes[1].set_xlabel("credit_history_years (originação)")
+        axes[1].set_xlabel("credit_history_years (anos, na originação)")
+        axes[1].set_ylabel("mutuários")
         axes[1].set_title(f"Historial < 10 anos (mínimo = "
                           f"{hist_years.min():.2f} anos)")
         fig.suptitle("E3. Limites de política visíveis nos dados",
@@ -705,12 +729,14 @@ class EDAPlotter:
                     color=SERIES[1], label="rejeitados")
         axes[0].set_xticks(x, t.index.astype(int))
         axes[0].set_ylabel("milhões de pedidos")
+        axes[0].set_xlabel("ano")
         axes[0].legend()
         axes[0].set_title("Volume")
         axes[1].plot(t.index.astype(int), t["taxa_aprovacao_pct"], marker="o",
                      color=SERIES[0])
         axes[1].set_xticks(t.index.astype(int))
         axes[1].set_ylabel("% aprovados")
+        axes[1].set_xlabel("ano")
         axes[1].set_title("Taxa de aprovação")
         fig.suptitle("F1. Pedidos aceites e rejeitados por ano",
                      fontweight="bold")
@@ -738,7 +764,8 @@ class EDAPlotter:
         ax.text(change_date, ax.get_ylim()[0], " mudança de pontuação\n "
                 f"({change_date:%d/%m/%Y})", va="bottom", fontsize=7.5)
         ax.set_ylabel("pontuação")
-        ax.legend(fontsize=7.5, loc="upper left", bbox_to_anchor=(0, -0.1),
+        ax.set_xlabel("mês do pedido (recusados) ou da emissão (aceites)")
+        ax.legend(fontsize=7.5, loc="upper left", bbox_to_anchor=(0, -0.2),
                   ncol=2)
         ax.set_title("F2. Pontuação de risco dos rejeitados vs. FICO dos aceites")
         self.footer(fig, "rejeitados: amostra 1% 2013–2016; aceites: coorte "

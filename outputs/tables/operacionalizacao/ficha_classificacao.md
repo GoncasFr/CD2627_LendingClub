@@ -81,4 +81,4 @@ O modelo só viu pedidos aceites pela LendingClub. Um pedido fora destes interva
 
 python 3.12.3, numpy 2.5.4, pandas 3.0.6, scikit-learn 1.9.1, joblib 1.6.0
 
-_Gerada em 2026-12-25._
+_Gerada em 2026-12-26._
