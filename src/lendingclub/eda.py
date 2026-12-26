@@ -208,6 +208,126 @@ class EDAPlotter:
         self.footer(fig, f"{TRAIN_REG}, amostra n = {len(d):,}")
         return fig, pd.DataFrame(rows)
 
+    # Variáveis do perfil do mutuário (A3): coluna -> (rótulo, unidade)
+    PROFILE_NUMERIC = {
+        "loan_amnt": ("Montante pedido", "US$"),
+        "annual_inc": ("Rendimento anual", "US$"),
+        "dti": ("DTI", "%"),
+        "fico_range_low": ("FICO (limite inferior)", "pontos"),
+        "emp_length_years": ("Anos no emprego", "anos"),
+        "revol_util": ("Utilização do crédito rotativo", "%"),
+        "revol_bal": ("Saldo rotativo", "US$"),
+        "open_acc": ("Contas abertas", "n.º"),
+        "total_acc": ("Contas no historial", "n.º"),
+        "mort_acc": ("Hipotecas no historial", "n.º"),
+        "inq_last_6mths": ("Consultas nos últimos 6 meses", "n.º"),
+        "delinq_2yrs": ("Atrasos nos últimos 2 anos", "n.º"),
+        "int_rate": ("Taxa de juro (alvo)", "%"),
+    }
+
+    @staticmethod
+    def _with_emp_years(df: pd.DataFrame) -> pd.DataFrame:
+        from .parsing import parse_emp_length
+        if "emp_length_years" in df or "emp_length" not in df:
+            return df
+        out = df.copy()
+        out["emp_length_years"] = parse_emp_length(out["emp_length"])
+        return out
+
+    def profile_table(self, train_reg: pd.DataFrame) -> pd.DataFrame:
+        """Estatísticas descritivas do perfil do mutuário (treino completo).
+
+        Variáveis numéricas: n, % de omissos, média, desvio-padrão e
+        percentis. Variáveis categóricas: % de cada nível (linhas
+        "categoria = nível", com a percentagem na coluna "media").
+        """
+        d = self._with_emp_years(train_reg)
+        rows = []
+        for col, (label, unit) in self.PROFILE_NUMERIC.items():
+            if col not in d:
+                continue
+            x = pd.to_numeric(d[col], errors="coerce")
+            q = x.quantile([0.01, 0.25, 0.5, 0.75, 0.99])
+            rows.append({"variavel": col, "descricao": label, "unidade": unit,
+                         "n": int(x.notna().sum()),
+                         "pct_omissos": 100 * x.isna().mean(),
+                         "media": x.mean(), "dp": x.std(),
+                         "p01": q[0.01], "p25": q[0.25], "mediana": q[0.5],
+                         "p75": q[0.75], "p99": q[0.99]})
+        shares = {
+            "term": d["term"].map(lambda t: f"{int(t)} meses"
+                                  if pd.notna(t) else "omisso"),
+            "application_type": d["application_type"].astype("string"),
+            "home_ownership": d["home_ownership"].astype("string"),
+            "purpose": d["purpose"].astype("string"),
+        }
+        for col, s in shares.items():
+            pct = s.fillna("omisso").value_counts(normalize=True) * 100
+            for level, v in pct.items():
+                rows.append({"variavel": f"{col} = {level}",
+                             "descricao": "% dos empréstimos", "unidade": "%",
+                             "n": int(len(s)), "pct_omissos": np.nan,
+                             "media": v})
+        return pd.DataFrame(rows)
+
+    def fig_a3_borrower_profile(self, train_reg: pd.DataFrame):
+        """Quem são os mutuários? Distribuições das variáveis principais."""
+        d = self._with_emp_years(train_reg)
+        table = self.profile_table(train_reg)
+        panels = [("loan_amnt", "US$", 1.0), ("annual_inc", "US$", 0.99),
+                  ("dti", "%", 0.995), ("fico_range_low", "pontos", 1.0),
+                  ("emp_length_years", "anos", 1.0),
+                  ("revol_util", "%", 0.995)]
+        fig, axes = plt.subplots(2, 4, figsize=(12, 5.4))
+        axes = axes.ravel()
+        for ax, (col, unit, upper) in zip(axes[:6], panels):
+            x = pd.to_numeric(d[col], errors="coerce").dropna()
+            label = self.PROFILE_NUMERIC[col][0]
+            if col in ("fico_range_low", "emp_length_years"):
+                counts = x.value_counts(normalize=True).sort_index() * 100
+                width = 3.5 if col == "fico_range_low" else 0.75
+                ax.bar(counts.index, counts.to_numpy(), width=width,
+                       color=SERIES[0])
+                ax.set_ylabel("% dos empréstimos")
+            else:
+                hi = x.quantile(upper)
+                ax.hist(x[x <= hi], bins=60, color=SERIES[0])
+                ax.set_ylabel("empréstimos")
+            med = x.median()
+            ax.axvline(med, color=TEXT, lw=1, ls="--")
+            ax.text(0.98, 0.95, f"mediana {med:,.0f}".replace(",", " "),
+                    transform=ax.transAxes, ha="right", va="top",
+                    fontsize=7.5, color=TEXT,
+                    bbox=dict(facecolor="white", edgecolor="none",
+                              alpha=0.85, pad=1.5))
+            cut = ("" if upper >= 1 else
+                   f" (até p{upper * 100:g})".replace(".", ","))
+            ax.set_title(f"{label}{cut}", fontsize=9)
+            ax.set_xlabel(unit, fontsize=8)
+        # categorias: habitação e finalidade (as 7 mais comuns + restantes)
+        for ax, col, top_n in ((axes[6], "home_ownership", 3),
+                               (axes[7], "purpose", 7)):
+            s = d[col].astype("string").fillna("omisso")
+            top = s.value_counts().index[:top_n]
+            s = s.where(s.isin(top), "restantes")
+            pct = s.value_counts(normalize=True) * 100
+            pct = pct.sort_values()
+            ax.barh(range(len(pct)), pct.to_numpy(), color=SERIES[0])
+            ax.set_yticks(range(len(pct)), pct.index, fontsize=7)
+            for k, v in enumerate(pct.to_numpy()):
+                ax.text(v + 0.5, k, f"{v:.0f}%", va="center", fontsize=7,
+                        color=TEXT)
+            ax.set_xlim(0, pct.max() * 1.25)
+            ax.set_xlabel("% dos empréstimos", fontsize=8)
+            ax.set_title("Habitação" if col == "home_ownership"
+                         else "Finalidade", fontsize=9)
+            ax.grid(axis="y", visible=False)
+        fig.suptitle("A3. Perfil do mutuário", fontweight="bold")
+        fig.tight_layout()
+        self.footer(fig, f"{TRAIN_REG}, n = {len(d):,}; linha tracejada = "
+                         "mediana")
+        return fig, table
+
     # =======================================================================
     # B. Alvos
     # =======================================================================

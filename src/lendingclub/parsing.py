@@ -65,7 +65,8 @@ def parse_emp_length(series: pd.Series) -> pd.Series:
 
     O omisso NÃO é imputado aqui: a sua taxa cresce ao longo dos anos
     (0% em 2007 -> 8,5% em 2018), o que sugere "sem emprego declarado".
-    O pipeline tratá-lo-á como categoria própria.
+    O pipeline imputa a mediana do treino e acrescenta uma indicação de
+    omisso, para o modelo poder usar o facto de o valor faltar.
     """
     return series.astype("string").str.strip().map(_EMP_LENGTH_YEARS).astype(
         "float64"

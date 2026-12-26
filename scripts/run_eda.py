@@ -58,6 +58,7 @@ def main() -> None:
     run("A1_omissos_por_ano",
         eda.fig_a1_missing_by_year(d.missing_by_year, candidates))
     run("A2_log_clipping", eda.fig_a2_clipping(d.train_reg))
+    run("A3_perfil_mutuario", eda.fig_a3_borrower_profile(d.train_reg))
 
     print("-> B. Alvos")
     run("B1_int_rate", eda.fig_b1_int_rate(d.train_reg))

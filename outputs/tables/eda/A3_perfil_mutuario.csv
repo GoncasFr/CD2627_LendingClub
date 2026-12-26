@@ -1,0 +1,37 @@
+,variavel,descricao,unidade,n,pct_omissos,media,dp,p01,p25,mediana,p75,p99
+0,loan_amnt,Montante pedido,US$,1669524,0.0,14908.285475381006,8922.218083615175,1600.0,8000.0,12975.0,20000.0,36000.0
+1,annual_inc,Rendimento anual,US$,1668972,0.03306331625061994,77884.80763765959,120984.21256547485,18000.0,47000.0,65000.0,93000.0,265000.0
+2,dti,DTI,%,1668878,0.03869366358315304,18.744051296739485,10.336255159598343,2.07,12.17,18.04,24.61,39.18
+3,fico_range_low,FICO (limite inferior),pontos,1669524,0.0,695.8118811110232,31.494700159481717,660.0,670.0,690.0,710.0,800.0
+4,emp_length_years,Anos no emprego,anos,1567641,6.1025178434092595,6.002455919435636,3.7154023100023004,0.0,2.0,6.0,10.0,10.0
+5,revol_util,Utilização do crédito rotativo,%,1668451,0.06426981582774491,52.042243793794356,24.218319279739717,1.7,33.9,52.2,70.6,98.4
+6,revol_bal,Saldo rotativo,US$,1669524,0.0,16883.376785838358,23212.159941513717,260.0,6167.0,11504.0,20451.0,99281.31000000006
+7,open_acc,Contas abertas,n.º,1669524,0.0,11.737651570148138,5.5909108968590795,3.0,8.0,11.0,15.0,30.0
+8,total_acc,Contas no historial,n.º,1669524,0.0,24.68849444512328,11.949276306463831,5.0,16.0,23.0,31.0,61.0
+9,mort_acc,Hipotecas no historial,n.º,1669524,0.0,1.6187601975173762,1.9471103232439733,0.0,0.0,1.0,3.0,8.0
+10,inq_last_6mths,Consultas nos últimos 6 meses,n.º,1669523,5.989731204822452e-05,0.5958366551404204,0.8948199154133785,0.0,0.0,0.0,1.0,4.0
+11,delinq_2yrs,Atrasos nos últimos 2 anos,n.º,1669524,0.0,0.3372015017454077,0.9116135018087669,0.0,0.0,0.0,0.0,4.0
+12,int_rate,Taxa de juro (alvo),%,1669524,0.0,13.206951256765402,4.764877570276503,5.32,9.75,12.74,15.99,26.49
+13,term = 36 meses,% dos empréstimos,%,1669524,,71.28253322503899,,,,,,
+14,term = 60 meses,% dos empréstimos,%,1669524,,28.71746677496101,,,,,,
+15,application_type = Individual,% dos empréstimos,%,1669524,,96.90181153430558,,,,,,
+16,application_type = Joint App,% dos empréstimos,%,1669524,,3.0981884656944136,,,,,,
+17,home_ownership = MORTGAGE,% dos empréstimos,%,1669524,,49.61438110503353,,,,,,
+18,home_ownership = RENT,% dos empréstimos,%,1669524,,39.24549751905334,,,,,,
+19,home_ownership = OWN,% dos empréstimos,%,1669524,,11.109453952144444,,,,,,
+20,home_ownership = ANY,% dos empréstimos,%,1669524,,0.03042783452049806,,,,,,
+21,home_ownership = NONE,% dos empréstimos,%,1669524,,0.00023958924819289808,,,,,,
+22,purpose = debt_consolidation,% dos empréstimos,%,1669524,,57.95951420884037,,,,,,
+23,purpose = credit_card,% dos empréstimos,%,1669524,,22.36727354623234,,,,,,
+24,purpose = home_improvement,% dos empréstimos,%,1669524,,6.685558278886676,,,,,,
+25,purpose = other,% dos empréstimos,%,1669524,,5.806685019203078,,,,,,
+26,purpose = major_purchase,% dos empréstimos,%,1669524,,2.1055103131191886,,,,,,
+27,purpose = medical,% dos empréstimos,%,1669524,,1.1669793306355585,,,,,,
+28,purpose = small_business,% dos empréstimos,%,1669524,,1.0019622359426998,,,,,,
+29,purpose = car,% dos empréstimos,%,1669524,,0.9893838004125726,,,,,,
+30,purpose = vacation,% dos empréstimos,%,1669524,,0.6756416799039726,,,,,,
+31,purpose = moving,% dos empréstimos,%,1669524,,0.6744437336630081,,,,,,
+32,purpose = house,% dos empréstimos,%,1669524,,0.4709126673231412,,,,,,
+33,purpose = renewable_energy,% dos empréstimos,%,1669524,,0.05947803086388695,,,,,,
+34,purpose = wedding,% dos empréstimos,%,1669524,,0.036537360349416965,,,,,,
+35,purpose = educational,% dos empréstimos,%,1669524,,0.00011979462409644904,,,,,,
