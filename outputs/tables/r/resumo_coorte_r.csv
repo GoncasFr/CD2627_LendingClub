@@ -1,0 +1,5 @@
+particao,n,emitidos_de,emitidos_ate,pct_good,pct_at_risk,pct_default
+regressao_treino,1669524,2013-01-01,2017-12-01,,,
+regressao_teste,495242,,,,,
+classificacao_treino,1036660,2013-01-01,2016-12-01,79.13,0.97,19.89
+classificacao_teste,249789,,,71.1,9.67,19.23

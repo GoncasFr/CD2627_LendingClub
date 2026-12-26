@@ -62,7 +62,7 @@ Fases 1 a 3 (Discovery, preparação de dados e planeamento de modelos); a
 │   ├── figures/              figuras (PNG para o notebook, PDF para o LaTeX)
 │   ├── tables/               tabelas de evidência (elegibilidade, exclusões, ...)
 │   └── models/               resultados da Parte 2 (modelos .joblib não versionados)
-├── r_scripts/                trabalho em R da entrega intercalar
+├── r_scripts/01_parte1.R     Parte 1 em R (coorte e H1–H6, comparados com o Python)
 ├── docs/decisoes.md          registo de decisões metodológicas (D0–D21)
 ├── reports/                  relatório em LaTeX
 └── datasets/                 dados (NÃO versionados; instruções em datasets/README.md)
@@ -110,6 +110,15 @@ Sem GPU: `pip install torch --index-url https://download.pytorch.org/whl/cpu`
 (funciona igual, mais devagar). Sem PyTorch, o resto do projeto funciona e a
 rede neuronal é saltada.
 
+**R (verificação da Parte 1)**: testado com R 4.3.3. Instalar os dois pacotes
+uma vez, dentro do R:
+
+```r
+install.packages(c("data.table", "nanoparquet"))
+```
+
+O `nanoparquet` lê os ficheiros `.parquet` sem as dependências do `arrow`.
+
 ## 5. Execução (por esta ordem)
 
 | # | Comando | O que faz | Tempo aprox. |
@@ -118,23 +127,24 @@ rede neuronal é saltada.
 | 2 | `python scripts/build_datasets.py` | Limpeza, coortes e partições → `datasets/processed/*.parquet` e tabelas de exclusões | 1–2 min |
 | 3 | `python scripts/build_features_report.py` | Catálogo de features e verificação do pipeline | 30 s |
 | 4 | `python scripts/run_eda.py` | Figuras A1–F3 e testes de hipóteses H1–H6 | 2–5 min |
-| 5 | `python scripts/run_dimred.py` | PCA e UMAP (G1, G2) | 1 min |
-| 6 | `jupyter lab notebooks/01_preparacao_eda.ipynb` | Notebook da Parte 1 (explica e reproduz tudo) | 3–5 min |
-| 7 | `python scripts/run_models.py --piloto` | Mede tempos e estima a duração da corrida real | 15–40 min |
-| 8 | `python scripts/run_models.py` | Afinação (validação temporal) e avaliação final no teste | várias horas |
-| 9 | `python scripts/analyze_results.py` | Comparação dos modelos, bom vs. mau, erros por grau, importância | 10–20 min |
-| 10 | `python scripts/run_clustering.py --k-mutuarios 2 --k-estados 3` | Clustering de mutuários e de estados (ver D13) | 10–20 min |
-| 11 | `python scripts/run_complementary.py` | Coorte madura, mudança de proporções, equidade | < 15 min |
-| 12 | `python scripts/run_sensitivity.py` (primeiro com `--piloto`) | Análises de sensibilidade às suposições do desenho (D17; a I, rótulos observáveis na data do treino, é a D21) | 6–10 h (a I sozinha, `--so I`: ~30 min) |
-| 13 | `python scripts/analyze_sensitivity.py` | Veredicto de cada hipótese da D17 e da D21, tabelas e figuras S1–S4 | segundos |
-| 14 | `jupyter lab notebooks/02_modelacao.ipynb` | Notebook da Parte 2 (lê os resultados gravados; não treina) | < 1 min |
-| 15 | `python scripts/run_deployment.py` | Fase 6: fichas técnicas, pacotes dos modelos (zip), teste de carregamento, monitorização | 2–5 min |
-| 16 | `jupyter lab notebooks/03_operacionalizacao.ipynb` | Notebook da Fase 6 (plano de implementação, previsão ao vivo, monitorização) | < 1 min |
-| 17 | `streamlit run app/dashboard.py` | Dashboard (opcional; `pip install -e ".[dashboard]"` da primeira vez) | abre no navegador |
+| 5 | `Rscript r_scripts/01_parte1.R` | Parte 1 em R: coorte e H1–H6 numa implementação independente, comparada com o Python → `outputs/tables/r/` | 5–10 min |
+| 6 | `python scripts/run_dimred.py` | PCA e UMAP (G1, G2) | 1 min |
+| 7 | `jupyter lab notebooks/01_preparacao_eda.ipynb` | Notebook da Parte 1 (explica e reproduz tudo) | 3–5 min |
+| 8 | `python scripts/run_models.py --piloto` | Mede tempos e estima a duração da corrida real | 15–40 min |
+| 9 | `python scripts/run_models.py` | Afinação (validação temporal) e avaliação final no teste | várias horas |
+| 10 | `python scripts/analyze_results.py` | Comparação dos modelos, bom vs. mau, erros por grau, importância | 10–20 min |
+| 11 | `python scripts/run_clustering.py --k-mutuarios 2 --k-estados 3` | Clustering de mutuários e de estados (ver D13) | 10–20 min |
+| 12 | `python scripts/run_complementary.py` | Coorte madura, mudança de proporções, equidade | < 15 min |
+| 13 | `python scripts/run_sensitivity.py` (primeiro com `--piloto`) | Análises de sensibilidade às suposições do desenho (D17; a I, rótulos observáveis na data do treino, é a D21) | 6–10 h (a I sozinha, `--so I`: ~30 min) |
+| 14 | `python scripts/analyze_sensitivity.py` | Veredicto de cada hipótese da D17 e da D21, tabelas e figuras S1–S4 | segundos |
+| 15 | `jupyter lab notebooks/02_modelacao.ipynb` | Notebook da Parte 2 (lê os resultados gravados; não treina) | < 1 min |
+| 16 | `python scripts/run_deployment.py` | Fase 6: fichas técnicas, pacotes dos modelos (zip), teste de carregamento, monitorização | 2–5 min |
+| 17 | `jupyter lab notebooks/03_operacionalizacao.ipynb` | Notebook da Fase 6 (plano de implementação, previsão ao vivo, monitorização) | < 1 min |
+| 18 | `streamlit run app/dashboard.py` | Dashboard (opcional; `pip install -e ".[dashboard]"` da primeira vez) | abre no navegador |
 
 Os passos 8 e 12 podem ser interrompidos e retomados: volta a correr o mesmo
 comando e continua onde parou (cada configuração e cada modelo final ficam
-gravados assim que terminam). Se o passo 12 gravar resultados impossíveis
+gravados assim que terminam). Se o passo 13 gravar resultados impossíveis
 (por exemplo, por instabilidade do hardware, ver D18),
 `python scripts/run_sensitivity.py --refazer-suspeitos` marca-os e refá-los.
 

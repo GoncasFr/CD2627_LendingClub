@@ -1018,3 +1018,33 @@ Métodos diferentes da auditoria (que comparou o projeto com o enunciado):
     variação entre trimestres e entre folds dá essa segunda medida).
 - Corrigido nos limites da ficha da classificação: "AUC ≈ 0,70 (confirmado
   na coorte madura)" → "da mesma ordem na coorte madura" (como na D15).
+
+## D23. Parte 1 em R (25/12/2026)
+O script em R da entrega intercalar seguia o desenho antigo (coorte
+2007–2016, três testes, outra variável de FICO, pasta data/) e deixou de
+corresponder ao projeto. Substituído por r_scripts/01_parte1.R:
+- Lê os mesmos ficheiros processados do Python (treinos e amostra de
+  recusados; o teste só para contar a coorte) e refaz o resumo da coorte e
+  H1–H6 com os mesmos testes, os mesmos dados de cada hipótese, os mesmos
+  tamanhos de efeito (r rank-biserial, V de Cramér, d de Cohen com a média
+  das variâncias) e a correção de Holm.
+- Implementação independente: testes do R base (wilcox.test, chisq.test,
+  t.test, p.adjust); efeitos e bootstrap escritos de raiz. Pacotes só
+  data.table e nanoparquet (este lê parquet sem as dependências do arrow).
+- Diferença deliberada: o R usa todos os dados em tudo (estatísticas,
+  valores-p, efeitos e bootstrap de 500 reamostragens, seed 42); o Python
+  usa uma amostra de 100 mil por teste. Uma primeira versão fazia o
+  bootstrap do R numa amostra de 100 mil e o efeito com todos os dados: o
+  IC não correspondia à estimativa ao lado (na H2 nem a continha, porque o
+  V de Cramér é enviesado para cima em amostras menores). Corrigido.
+- Duas comparações (notebook 01, secção 6.1):
+  1. Mesmos dados: o notebook recalcula os efeitos do Python com todos os
+     dados; as diferenças para o R devem ser só de arredondamento.
+  2. Amostra do Python vs. todos os dados: diferença em erros-padrão da
+     amostra do Python e mesma decisão de Holm a 5%
+     (comparacao_python_r.csv). Primeira corrida com os dados reais: mesma
+     decisão nas 6; o efeito com todos os dados cai fora do IC95% do
+     Python só na H5 (d 0,9075 vs. 0,9224, cerca de 2 erros-padrão), o que
+     a amostragem explica (com seis IC a 95%, a probabilidade de pelo
+     menos um falhar é de cerca de 26%).
+- Resumo da coorte no R igual ao do Python (tamanhos e proporções).
